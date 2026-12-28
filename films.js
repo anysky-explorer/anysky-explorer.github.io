@@ -49,10 +49,10 @@ const Films = (() => {
       [468, "Mission control", "The big screen says task accomplished, July 1969"],
       [476, "Three weeks in a box", "They had to stay inside until doctors were sure they were healthy"],
       [485, "Next time you see the Moon", "Look for the dark patches. They landed on one. Tap below to stand there"]
-    ], { chip: "The flight of Apollo 11", of: "moon", go: "Stand where they landed", land: "a11", reel: "film/apollo.mp4", loud: [[35.4, 106.6], [182.6, 287], [350.8, 394]].map((a) => a.map((t) => t / 497)) }),
+    ], { chip: "The flight of Apollo 11", of: "moon", go: "Stand where they landed", land: "a11", reel: "/films/apollo.mp4", loud: [[35.4, 106.6], [182.6, 287], [350.8, 394]].map((a) => a.map((t) => t / 497)) }),
     sunlife: cut(329, [
-      [0, "It starts in a cloud", "Our Sun was born in a cloud of gas and dust like this one. These are the Pillars of Creation, a real picture from Webb"],
-      [14, "Gravity pulls it together", "The thickest parts of the cloud squeeze in until they become stars. This is the closest place to us where that is happening"],
+      [0, "It starts in a cloud", "Our Sun was born in a cloud like this one, the Pillars of Creation. A real picture from Webb"],
+      [14, "Gravity pulls it together", "The thickest parts squeeze in until they become stars. This is the closest place where that happens"],
       [27, "Stars are born together", "Our Sun probably had thousands of brothers and sisters. They drifted apart long ago"],
       [39, "Falling in", "This part was made by a supercomputer. The gas falls inward and starts to spin"],
       [55, "It flattens into a disk", "Most of it feeds the new star in the middle"],
@@ -60,7 +60,7 @@ const Films = (() => {
       [80, "It shoots out jets", "This baby may grow up to be a star like our Sun"],
       [92, "Planets from the leftovers", "The dark line is a disk of dust, seen from the side. Earth was made in one like it"],
       [104, "Our Sun today", "It is 4.6 billion years old. This is real film from a NASA spacecraft, sped up"],
-      [118, "It never holds still", "Glowing gas traces loops you could fit Earth inside. The light is invisible to our eyes, so scientists add the colors"],
+      [118, "It never holds still", "These glowing loops are bigger than Earth. Our eyes can’t see this light, so scientists add the colors"],
       [132, "Why it shines", "Deep in the middle, it squeezes hydrogen into helium. That makes all its light and heat"],
       [146, "Boom", "Hot gas blasts off the edge"],
       [159, "It rains on the Sun", "The gas cools and pours back down in giant arches"],
@@ -68,15 +68,15 @@ const Films = (() => {
       [190, "About halfway through", "It has around 5 billion good years left"],
       [202, "Slowly getting brighter", "The Sun heats up a little as it ages. This is the real Earth, filmed from the space station"],
       [215, "In about a billion years", "Earth will be too hot for oceans. This is a desert today, but the whole world could look this dry"],
-      [227, "About 5 billion years from now", "The fuel in the middle runs out and the Sun starts to swell. This part is an animation, and the sizes are true"],
+      [227, "About 5 billion years from now", "The fuel in the middle runs out and the Sun swells. This part is an animation with true sizes"],
       [240, "Goodbye, Mercury and Venus", "The Sun swallows them both. Scientists are still working out if Earth gets away"],
       [248.5, "A red giant", "It is now more than 200 times as wide as it was"],
       [257, "Then it lets go", "Its outside drifts away as a glowing cloud. This is a real one, around a dying star"],
       [271, "The Helix Nebula", "A star a lot like our Sun made this. It is still there, the white dot in the middle"],
       [283, "Up close", "Every little comet shape here is a knot of gas bigger than our whole solar system"],
       [295, "What is left", "The heart of the star shrinks into a white dwarf. It is about as heavy as half our Sun, but only about as big as Earth"],
-      [313, "And it all starts again", "The gas drifts into new clouds, where new stars and planets are born. This is the Orion Nebula, and it is happening there right now"]
-    ], { chip: "The whole life of our Sun", of: "sun", go: "Visit the Sun", reel: "film/sun.mp4", loud: 0 }),
+      [313, "And it all starts again", "The gas drifts into new clouds and makes new stars. It is happening right now in the Orion Nebula"]
+    ], { chip: "The whole life of our Sun", of: "sun", go: "Visit the Sun", reel: "/films/sun.mp4", loud: 0 }),
     jupdive: cut(203, [
       [0, "Riding along with Juno", "These are real pictures from a NASA spacecraft, joined into a film"],
       [17, "Skimming the clouds", "On this pass Juno came within about 2,100 miles of the tops, going about 130,000 miles an hour"],
@@ -93,7 +93,7 @@ const Films = (() => {
       [165, "The middle", "It is hotter than the surface of the Sun. Juno found that the core is fuzzy, not a solid ball"],
       [177, "Back to the real Jupiter", "Juno heads out past the south pole, which is covered in storms"],
       [190, "And around again", "Juno has flown past Jupiter like this more than 70 times"]
-    ], { chip: "Dive into Jupiter", of: "jupiter", go: "Visit Jupiter", reel: "film/jupiter.mp4", loud: 0 }),
+    ], { chip: "Dive into Jupiter", of: "jupiter", go: "Visit Jupiter", reel: "/films/jupiter.mp4", loud: 0 }),
     percy: cut(314.6, [
       [0, "Seven months from home", "This really happened on February 18, 2021. No camera was outside yet, so this part is NASA’s animation"],
       [12.5, "It is on its own", "A radio call takes 11 minutes to reach Mars, so nobody can steer it from home"],
@@ -119,7 +119,7 @@ const Films = (() => {
       [258.6, "Caught from space", "Another spacecraft took this real photo while it fell. The bright dot is the parachute"],
       [269.6, "What it left behind", "A year later, its little helicopter flew over the broken shell"],
       [288.6, "The first look around", "A real picture from the ground. Tap below to stand here yourself"]
-    ], { chip: "Land on Mars with Perseverance", of: "mars", go: "Stand where it landed", land: "first", reel: "film/mars.mp4", loud: 229 / 314.6 }),
+    ], { chip: "Land on Mars with Perseverance", of: "mars", go: "Stand where it landed", land: "first", reel: "/films/mars.mp4", loud: 229 / 314.6 }),
     dino: cut(248.7, [
       [0, "A mountain in space", "66 million years ago, a rock about 6 miles wide was heading our way. This part is NASA’s animation"],
       [23.1, "A real asteroid", "This is Bennu, built from real spacecraft photos. The one that hit us was about 20 times wider"],
@@ -144,6 +144,6 @@ const Films = (() => {
       [216.7, "Not all the dinosaurs died", "A few small ones with feathers made it"],
       [223.7, "We call them birds", "Real bald eagles at NASA’s Kennedy Space Center"],
       [231.7, "A living dinosaur", "This young one is learning to fly"]
-    ], { chip: "The asteroid that ended the dinosaurs", of: "eros", go: "Visit an asteroid", reel: "film/dino.mp4", loud: 0 })
+    ], { chip: "The asteroid that ended the dinosaurs", of: "eros", go: "Visit an asteroid", reel: "/films/dino.mp4", loud: 0 })
   };
 })();
