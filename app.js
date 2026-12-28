@@ -3883,8 +3883,33 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     else if (mode === "land") shown = -1;
     else if (mode === "watch" || mode === "fly" && cz) touched = -1;
   };
+  const FAINT = "#wtime,#watchbar .spd,#pace", faint = (e) => {
+    var _a2, _b2;
+    return mode === "watch" && document.body.classList.contains("calm") && !!((_b2 = e == null ? void 0 : (_a2 = e.target).closest) == null ? void 0 : _b2.call(_a2, FAINT));
+  };
+  let nearT = 0;
+  function lowLine() {
+    const F2 = $("watchbar"), z = F2.querySelector(".zo"), b = F2.querySelector(".spd"), y = F2.offsetHeight - 24;
+    if (!y || !b.offsetWidth) return;
+    for (const [k, v] of [["--zy", y - z.offsetTop - z.offsetHeight / 2], ["--sy", y - b.offsetTop - b.offsetHeight / 2], ["--sx", F2.offsetWidth - b.offsetLeft - b.offsetWidth], ["--sw", b.offsetWidth + 18]]) F2.style.setProperty(k, v + "px");
+  }
+  Watch.calm = (v) => {
+    const c2 = document.body.classList;
+    if (v === c2.contains("calm") || !$("pace").hidden) return;
+    if (v) lowLine();
+    c2.toggle("calm", v);
+  };
+  addEventListener("resize", () => setTimeout(lowLine, 60));
   const wake = (e) => {
     var _a2, _b2;
+    if (e && e.type !== "keydown" && faint(e)) {
+      if (e.type === "pointerdown" && e.pointerType !== "mouse") {
+        document.body.classList.add("near");
+        clearTimeout(nearT);
+        nearT = setTimeout(() => document.body.classList.remove("near"), 2500);
+      }
+      return;
+    }
     const now = performance.now(), ui = (_b2 = e == null ? void 0 : (_a2 = e.target).closest) == null ? void 0 : _b2.call(_a2, UI_);
     if (!e) {
       touched = now;
@@ -3947,13 +3972,13 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     if (mode === "land" && down_ && e.target.id === "lov" && Math.hypot(e.clientX - down_.x, e.clientY - down_.y) < 8) down_.calm ? reveal() : settle_();
   }, true);
   addEventListener("click", (e) => {
-    if ((down_ == null ? void 0 : down_.calm) && e.detail && e.target.closest("header,footer,#plate") && !e.target.closest("dialog")) {
+    if ((down_ == null ? void 0 : down_.calm) && !faint(e) && e.detail && e.target.closest("header,footer,#plate") && !e.target.closest("dialog")) {
       e.stopPropagation();
       e.preventDefault();
     }
   }, true);
   addEventListener("touchend", (e) => {
-    if ((down_ == null ? void 0 : down_.calm) && e.cancelable && !e.target.closest("#guide,#cmp,dialog")) e.preventDefault();
+    if ((down_ == null ? void 0 : down_.calm) && !faint(e) && e.cancelable && !e.target.closest("#guide,#cmp,dialog")) e.preventDefault();
   }, { capture: true, passive: false });
   for (const t of ["pointermove", "pointerdown", "keydown", "wheel", "focusin"]) addEventListener(t, wake, { passive: true, capture: true });
   if (document.fullscreenEnabled) {

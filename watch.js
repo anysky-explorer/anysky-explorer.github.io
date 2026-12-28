@@ -1185,7 +1185,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
         dirty = false;
         reelPlace();
       }
-      document.body.classList.toggle("calm", playing && now - Watch.touched() > 5e3 && now - came > 6e3 || Watch.touched() === -1 && U < 1);
+      if (!held) Watch.calm(playing && now - Watch.touched() > 5e3 && now - came > 6e3 || Watch.touched() === -1 && U < 1);
       return requestAnimationFrame(frame);
     }
     const dt = Math.min(60, now - last);
@@ -1208,7 +1208,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
       dirty = true;
     }
     if ((id === "nova" && (T < 0.24 || U > 0.88) || id === "moon" && T < 0.8 || id === "fall") && !still) dirty = true;
-    document.body.classList.toggle("calm", playing && now - Watch.touched() > 5e3 && now - came > 6e3 || Watch.touched() === -1 && U < 1);
+    if (!held) Watch.calm(playing && now - Watch.touched() > 5e3 && now - came > 6e3 || Watch.touched() === -1 && U < 1);
     if (dirty) {
       dirty = false;
       if (!probe(now)) draw();
@@ -1359,7 +1359,8 @@ c+=l*2.3;o=vec4(c*k,k);}`;
   new ResizeObserver(size).observe(box);
   return { EV, all() {
   }, visit() {
-  }, touched: () => 0, set speed(x) {
+  }, touched: () => 0, calm() {
+  }, set speed(x) {
     speed = x;
   }, show(k) {
     box.hidden = $("watchbar").hidden = false;
