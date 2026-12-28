@@ -238,7 +238,7 @@ const Watch = (() => {
   function* torn() {
     const N = small ? 22e3 : 44e3, K = 150, SUB = 26, dt = 89e-4, SC = 130, M = 100, rs = 0.5, r = rng(11), X = new Float32Array(N * 3), V = new Float32Array(N * 3), L = new Float32Array(N * 3), col = new Uint8Array(N * 4), gone = new Uint8Array(N), KEY = [];
     const R0 = 15.5, per = 3.7, vt = Math.sqrt(2 * M * per) / R0, vr = -Math.sqrt(2 * M / R0 - vt * vt), P2 = [R0, 0, 0], U2 = [vr, 0, vt];
-    let held = true, near = 1e9, tp = 0;
+    let held2 = true, near = 1e9, tp = 0;
     for (let i = 0; i < N; i++) {
       const u = r() * 2 - 1, f = r() * TAU, s = Math.sqrt(1 - u * u), R = Math.pow(r(), 0.5);
       L[i * 3] = R * s * Math.cos(f);
@@ -264,17 +264,17 @@ const Watch = (() => {
     for (let k = 1; k < K; k++) {
       for (let s = 0; s < SUB; s++) {
         t += dt;
-        if (held) {
+        if (held2) {
           const d = Math.hypot(...P2), a = -M / (d * (d - rs) ** 2) * dt;
           for (let m = 0; m < 3; m++) U2[m] += P2[m] * a;
           for (let m = 0; m < 3; m++) P2[m] += U2[m] * dt;
           if (d > near + 0.15) {
-            held = false;
+            held2 = false;
             tp = t;
           }
           near = Math.min(near, d);
         }
-        const hold = held ? 1.6 * Math.min(1, Math.max(0, (Math.hypot(...P2) - 3.6) / 2.4)) : 0, since = t - tp;
+        const hold = held2 ? 1.6 * Math.min(1, Math.max(0, (Math.hypot(...P2) - 3.6) / 2.4)) : 0, since = t - tp;
         for (let i = 0, j = 0; i < N; i++, j += 3) {
           if (gone[i]) continue;
           let x = X[j], y = X[j + 1], z = X[j + 2], vx = V[j], vy = V[j + 1], vz = V[j + 2];
@@ -287,7 +287,7 @@ const Watch = (() => {
           vx += x * a;
           vy += y * a;
           vz += z * a;
-          if (held) {
+          if (held2) {
             const g = hold * dt * 14;
             vx += (P2[0] + L[j] - x) * g;
             vy += (P2[1] + L[j + 1] - y) * g;
@@ -1036,7 +1036,8 @@ c+=l*2.3;o=vec4(c*k,k);}`;
     }
     if (vid.muted === loud) vid.muted = !loud;
     (_a = Music.duck) == null ? void 0 : _a.call(Music, loud && playing && (E.loud.map ? E.loud.some((a) => U >= a[0] && U < a[1]) : U < E.loud));
-    if (playing && vid.paused && vid.readyState >= 2 && !vid.ended) {
+    const go2 = playing && !held;
+    if (go2 && vid.paused && vid.readyState >= 2 && !vid.ended) {
       const p = vid.play();
       if (p) p.catch((e) => {
         if (e.name === "NotAllowedError") {
@@ -1044,8 +1045,8 @@ c+=l*2.3;o=vec4(c*k,k);}`;
           vid.muted = true;
         }
       });
-    } else if (!playing && !vid.paused) vid.pause();
-    if (playing && want < 0 && !vid.seeking && ready) {
+    } else if (!go2 && !vid.paused) vid.pause();
+    if (go2 && want < 0 && !vid.seeking && ready) {
       U = Math.min(1, vid.currentTime / E.secs);
       if (vid.ended || U > 0.9995) {
         U = 1;
@@ -1187,7 +1188,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
       slow = 0;
       size();
     }
-    if (playing) {
+    if (playing && !held) {
       U = Math.min(1, U + dt / 1e3 / E.secs * speed());
       if (U >= 1) playing = false;
       words();
@@ -1251,7 +1252,18 @@ c+=l*2.3;o=vec4(c*k,k);}`;
     idle = performance.now();
     dirty = true;
   };
+  let press = null;
+  const tapped = () => {
+    if (!ready) return;
+    $("wplay").click();
+    const c = $("wcue");
+    c.innerHTML = playing ? '<path d="M8 5v14l11-7z"/>' : '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>';
+    c.classList.remove("go");
+    c.getBoundingClientRect();
+    c.classList.add("go");
+  };
   gc.onpointerdown = (e) => {
+    press = hands.size || e.button ? null : { x: e.clientX, y: e.clientY, t: performance.now(), shy };
     gc.setPointerCapture(e.pointerId);
     hands.set(e.pointerId, [e.clientX, e.clientY]);
     if (hands.size === 2) {
@@ -1262,6 +1274,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
   gc.onpointermove = (e) => {
     const p = hands.get(e.pointerId);
     if (!p) return;
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) press = null;
     const dx = e.clientX - p[0], dy = e.clientY - p[1];
     hands.set(e.pointerId, [e.clientX, e.clientY]);
     if (hands.size === 2) {
@@ -1278,6 +1291,8 @@ c+=l*2.3;o=vec4(c*k,k);}`;
   };
   gc.oncontextmenu = (e) => e.preventDefault();
   gc.onpointerup = gc.onpointercancel = (e) => {
+    if (e.type === "pointerup" && press && !press.shy && performance.now() - press.t < 600) tapped();
+    press = null;
     hands.delete(e.pointerId);
     gap = 0;
     gone_ = null;
@@ -1295,13 +1310,23 @@ c+=l*2.3;o=vec4(c*k,k);}`;
     } else if (e.key === "+" || e.key === "=") nearer(1.15);
     else if (e.key === "-") nearer(1 / 1.15);
   });
+  let held = false;
+  $("wtime").addEventListener("pointerdown", () => {
+    held = true;
+  });
+  for (const t of ["pointerup", "pointercancel", "touchend", "touchcancel"]) addEventListener(t, () => {
+    held = false;
+  }, true);
+  $("wtime").addEventListener("change", () => {
+    held = false;
+  });
   $("wtime").oninput = (e) => {
+    if (U >= 1 && ready) playing = true;
     U = +e.target.value;
     if (E.reel) {
       T = U;
       reelTo(U);
     }
-    playing = false;
     words();
     dirty = true;
   };

@@ -1309,7 +1309,8 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     }
     ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"].forEach((n, i) => {
       const a = i * 45 * RAD, p = flat(app(hor.V, [Math.sin(a), Math.cos(a), -0.035]));
-      if (p) text(n, p[0], p[1] + 8, { s: 15, w: 600, c: "#fff", force: true });
+      const hy = h - footRoom() - (h > 600 ? 22 : 8), hit = p && !dip && !store.get("dove") && Math.abs(p[0] - w / 2) < 190 && Math.abs(p[1] + 8 - hy) < 24;
+      if (p) text(n, p[0], hit ? hy - 20 : p[1] + 8, { s: 15, w: 600, c: "#fff", force: true });
     });
     family();
     for (let i = 0; i < 60; i++) if (S[i][9] & 1 && i !== star) {
@@ -2638,7 +2639,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   function words() {
     clock();
     const pl = city || `${Math.abs(lat).toFixed(0)}° ${lat < 0 ? "south" : "north"}, ${Math.abs(lon).toFixed(0)}° ${lon < 0 ? "west" : "east"}`, day = app(hor, app(precess(yrsJ()), mul(planet("Earth", jd), -1)))[2] > -0.1;
-    $("where").textContent = `${pl}, ${(/* @__PURE__ */ new Date()).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}${day ? ". Daylight switched off" : ""}`;
+    $("where").textContent = `${pl}, ${(/* @__PURE__ */ new Date()).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
   }
   function aim() {
     const m = $("card").querySelector(".more"), on = m && !m.hidden && !$("card").hidden;
@@ -3906,7 +3907,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       }
     });
     el.addEventListener("pointerup", (e) => {
-      if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) <= 8 && !quiet()) touched = (down_ == null ? void 0 : down_.calm) ? performance.now() : -1;
+      if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) <= 8 && !quiet()) touched = k === "wgl" ? Watch.s.playing ? -1 : performance.now() : (down_ == null ? void 0 : down_.calm) ? performance.now() : -1;
       from = null;
     });
     el.addEventListener("pointercancel", () => {
