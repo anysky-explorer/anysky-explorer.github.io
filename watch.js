@@ -83,7 +83,7 @@ const Watch = (() => {
   {
     const o = { ...EV };
     for (const k in EV) delete EV[k];
-    for (const k of ["deep", "cliffs", "forion", "fbubble", "fcrab", "fhelix", "fhorse", "apollo", "sunlife", "jupdive", "percy", "rings", "fall", "dino", "moon", "birth", "nova", "holes", "torn", "crash", "web"]) EV[k] = o[k] || Films[k] || Shows.EV[k];
+    for (const k of ["deep", "cliffs", "forion", "fbubble", "fcrab", "fhelix", "fhorse", "apollo", "sunlife", "jupdive", "satdive", "percy", "rings", "fall", "dino", "moon", "birth", "nova", "holes", "torn", "crash", "web"]) EV[k] = o[k] || Films[k] || Shows.EV[k];
   }
   const box = $("watchv"), gc = $("wgl"), TIER = self.SKY_TIER || 0;
   let gl;

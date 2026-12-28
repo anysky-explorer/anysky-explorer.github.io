@@ -1310,7 +1310,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"].forEach((n, i) => {
       const a = i * 45 * RAD, p = flat(app(hor.V, [Math.sin(a), Math.cos(a), -0.035]));
       const hy = h - footRoom() - (h > 600 ? 22 : 8), hit = p && !dip && !store.get("dove") && Math.abs(p[0] - w / 2) < 190 && Math.abs(p[1] + 8 - hy) < 24;
-      if (p) text(n, p[0], hit ? hy - 20 : p[1] + 8, { s: 15, w: 600, c: "#fff", force: true });
+      if (p && (dip || p[1] + 12 < h - footRoom())) text(n, p[0], hit ? hy - 20 : p[1] + 8, { s: 15, w: 600, c: "#fff", force: true });
     });
     family();
     for (let i = 0; i < 60; i++) if (S[i][9] & 1 && i !== star) {
@@ -2287,7 +2287,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     far_();
     dirty = true;
   }
-  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], sun: ["!sunlife", "Its whole life"], jupiter: ["!jupdive", "Dive in"], orion: ["!forion", "Fly inside"], bubble: ["!fbubble", "Fly inside"], crab: ["!fcrab", "Fly inside"], helix: ["!fhelix", "Fly through"], horse: ["!fhorse", "Fly closer"], saturn: ["!rings", "Fly the rings"] };
+  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], sun: ["!sunlife", "Its whole life"], jupiter: ["!jupdive", "Dive in"], cassini: ["!satdive", "Its journey"], orion: ["!forion", "Fly inside"], bubble: ["!fbubble", "Fly inside"], crab: ["!fcrab", "Fly inside"], helix: ["!fhelix", "Fly through"], horse: ["!fhorse", "Fly closer"], saturn: ["!rings", "Fly the rings"] };
   const KNOWN = { you: ["An astronaut", 18e-4, "size/astro.webp", "astronauts"], esb: ["Empire State Building", 0.443, "", "Empire State Buildings"], town: ["Manhattan, end to end", 21.6, "", "Manhattans"], moon: ["Our Moon", 3474.8, "far/moon.webp", "Moons"], earth: ["Earth", 12742, "far/earth.webp", "Earths"], sun: ["Our Sun", 1391400, "far/sun.webp", "Suns"], solar: ["Our whole solar system", 9e9, "size/solar.jpg", "solar systems"], gap: ["Sun to the next star", 4017e10, "", ""], milky: ["Our Milky Way", 946e15, "size/milky.jpg", "Milky Ways"] };
   const known = (p, W) => p.id === "earth" ? "moon" : p.kind === "hole" ? W < 1e9 ? "sun" : "solar" : W < 0.3 ? "you" : W < 9 ? "esb" : W < 100 ? "town" : p.id === "moon" || p.id === "sun" ? "earth" : W < 1e3 ? "moon" : p.kind === "star" ? "sun" : W < 1e6 ? "earth" : W < 1e13 ? "solar" : W < 4e15 ? "gap" : "milky";
   function portrait(p, W) {
@@ -2454,6 +2454,8 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("home").hidden = (place == null ? void 0 : place.id) !== "earth";
     $("lhere").hidden = !["moon", "mars"].includes(place == null ? void 0 : place.id) && !INSIDE[place == null ? void 0 : place.id];
     $("lhere").textContent = ((_a2 = INSIDE[place == null ? void 0 : place.id]) == null ? void 0 : _a2[1]) || "Stand there";
+    $("alt").hidden = !(place == null ? void 0 : place.alt);
+    $("alt").textContent = (place == null ? void 0 : place.photo) ? "See it in 3D" : "See the photo";
     plate();
     $("visit").ariaPressed = !!place && mode === "fly";
     $("fly").ariaPressed = !!cz;
@@ -2683,6 +2685,26 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   Beam.has = Ride.has;
   Beam.visit = Ride.visit;
   Beam.touched = Ride.touched;
+  $("alt").onclick = () => {
+    const p = PL[place.alt], st = $("stage"), t0 = performance.now(), got = () => p.kind === "mesh" ? shape(p.id) : needs(p).every((n) => pic(n));
+    if (swapping) return;
+    swapping = true;
+    (function wait() {
+      if (!got() && performance.now() - t0 < 8e3) return setTimeout(wait, 60);
+      st.style.transition = "opacity .22s";
+      st.style.opacity = 0;
+      setTimeout(() => {
+        swapping = false;
+        if ((place == null ? void 0 : place.alt) === p.id) {
+          goTo(p, true);
+          reveal();
+          $("hint").hidden = true;
+        }
+        st.style.opacity = "";
+      }, 240);
+    })();
+  };
+  let swapping = false;
   $("land").onclick = () => gallery("land");
   $("lhere").onclick = () => {
     if (!INSIDE[place.id]) return gallery("land");
@@ -2790,7 +2812,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("gnext").style.setProperty("--p", end || still ? 1 : film ? n.ready ? 0.9 * n.T + 0.1 * p : 0 : p);
     if (p >= 1 && !end) step(guide.i + 1);
   }, 250);
-  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo forion fbubble fcrab fhelix fhorse sunlife jupdive".split(" ");
+  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo forion fbubble fcrab fhelix fhorse sunlife jupdive satdive".split(" ");
   function pictureOf(el, id) {
     const s = el.style;
     if (/^[@!*]/.test(id)) {
