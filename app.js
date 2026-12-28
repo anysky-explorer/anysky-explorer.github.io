@@ -367,6 +367,10 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     c.lineCap = c.lineJoin = "round";
     boxes.length = 0;
     boxes.push(...blocks);
+    if (mode === "look" && !dip && !store.get("dove")) {
+      const y = h - footRoom() - (h > 600 ? 84 : 20);
+      boxes.push([w / 2 - 150, y - 24, w / 2 + 150, y + 14]);
+    }
     mode === "look" ? overLook() : overFly();
     uncut();
   }
@@ -1171,7 +1175,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       text(p.n, q[0], q[1] + 19, { s: 14, c: "#fff", w: 1 }) || text(p.n, q[0], q[1] - 11, { s: 14, c: "#fff", w: 1 });
     }
     c.globalAlpha = 1;
-    if (!dip && !store.get("dove")) text("Tap a name with a dot to fly there", w / 2, h - footRoom() - 12, { s: 15, c: "#fff", force: true });
+    if (!dip && !store.get("dove")) text("Tap a name with a dot to fly there", w / 2, h - footRoom() - (h > 600 ? 84 : 20), { s: 15, c: "#fff", force: true });
   }
   function overLook() {
     const t = myr();
@@ -2350,7 +2354,10 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     if (mode === "size") return [Ride.T, (_a2 = Ride.s.goal) != null ? _a2 : Ride.at, (i) => Ride.pick(i), 1];
     if (mode === "beam") return [Beam.T, (_b2 = Beam.s.goal) != null ? _b2 : Beam.at, (i) => Beam.pick(i), 1];
     if (cz) return [cz.ways, cz.i, (i) => skipTo(i), 1];
-    if (mode === "fly" && place && WAY.includes(place.id)) return [WAY, WAY.indexOf(place.id), (i) => goTo(PL[WAY[i]])];
+    if (mode === "fly" && place && WAY.includes(place.id)) {
+      const L = rowL.some((o) => o.id === place.id) && /^places/.test(row_) ? rowL.map((o) => o.id) : WAY;
+      return [L, L.indexOf(place.id), (i) => goTo(PL[L[i]])];
+    }
     return null;
   }
   function plate() {
@@ -2497,6 +2504,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     }
     if (m === "look") under = false;
     chooseBar();
+    strip();
     size();
     words();
     dirty = true;
@@ -2666,7 +2674,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("gnext").style.setProperty("--p", end || still ? 1 : film ? n.ready ? 0.9 * n.T + 0.1 * p : 0 : p);
     if (p >= 1 && !end) step(guide.i + 1);
   }, 250);
-  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size".split(" ");
+  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo".split(" ");
   function pictureOf(el, id) {
     const s = el.style;
     if (/^[@!*]/.test(id)) {
@@ -2799,7 +2807,94 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       now_.scrollIntoView({ block: "center" });
     } else $("all").scrollTop = 0;
   }
-  for (const [k, id] of [["visit", "pillars"], ["trips", "!birth"], ["watch", "!percy"], ["land", "@airey"], ["look", "*look"], ["size", "*size"], ["beam", "voyager"], ["fly", "milky"]]) pictureOf($(k).querySelector("i"), id);
+  for (const [k, id] of [["visit", "pillars"], ["trips", "!birth"], ["watch", "!apollo"], ["land", "@airey"], ["look", "*look"], ["size", "*size"], ["beam", "voyager"], ["fly", "milky"]]) pictureOf($(k).querySelector("i"), id);
+  const strip_ = document.createElement("div");
+  strip_.id = "strip";
+  let row_ = "", rowNow = "", rowL = [];
+  const homeTab = (here2) => tab_ && inTab(tab_, here2) ? tab_ : TABS.find((t, i) => i && inTab(t, here2)) || TABS.find((t) => inTab(t, here2)) || TABS[0];
+  function strip() {
+    const bar = [...document.querySelectorAll("footer")].find((e) => !e.hidden);
+    if (!bar || guide) {
+      strip_.remove();
+      return;
+    }
+    const k = mode === "look" || mode === "fly" && !cz ? "places" : cz ? "out" : mode, X = SCREENS[k];
+    if (!X) return;
+    const here2 = mode === "look" ? "" : X.now(), T_ = k === "places" ? here2 ? homeTab(here2) : TABS[0] : null, key = k + (T_ ? T_[0] : "") + (mode === "look" ? "*" : "");
+    if (key !== row_) {
+      row_ = key;
+      rowNow = "";
+      rowL = T_ ? [...new Set((mode === "look" ? [T_[1][1], T_[1][0]] : T_[1]).flatMap((g) => g[1].split(" ")))].map(placeItem) : X.of().flatMap((g) => g[1]);
+      if (mode === "look") rowL = rowL.filter((o) => o.id !== "earth");
+      const all = act("", () => {
+        if (T_) tab_ = T_;
+        gallery(k);
+      }), e = document.createElement("i");
+      e.textContent = "See all";
+      all.className = "all";
+      all.append(e);
+      all.ariaLabel = "See all";
+      strip_.replaceChildren(...rowL.map((o) => {
+        const b = act("", () => {
+          if (T_) {
+            tab_ = T_;
+            list_ = "places";
+          }
+          o.go();
+        }), s = document.createElement("span");
+        s.textContent = o.n;
+        b.append(pictureOf(document.createElement("i"), o.pic), s);
+        b.title = o.n;
+        b.dataset.id = o.id;
+        return b;
+      }), all);
+      strip_.scrollLeft = 0;
+    }
+    if (strip_.parentNode !== bar) {
+      bar.append(strip_);
+      rowNow = "";
+      dispatchEvent(new Event("resize"));
+    }
+    if (here2 !== rowNow) {
+      const first = !rowNow;
+      rowNow = here2;
+      for (const b of strip_.children) {
+        if (b.dataset.id === here2) {
+          b.ariaCurrent = "location";
+          const x = b.offsetLeft - strip_.offsetLeft - strip_.offsetWidth / 2 + b.offsetWidth / 2;
+          if (first || still || !strip_.scrollTo) strip_.scrollLeft = x;
+          else strip_.scrollTo({ left: x, behavior: "smooth" });
+        } else b.removeAttribute("aria-current");
+      }
+    }
+  }
+  setInterval(strip, 250);
+  strip_.addEventListener("wheel", (e) => {
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 0 : e.deltaY;
+    if (d) strip_.scrollLeft += d;
+  }, { passive: true });
+  {
+    let from = null, moved_2 = false;
+    strip_.addEventListener("pointerdown", (e) => {
+      moved_2 = false;
+      from = e.pointerType === "mouse" ? [e.clientX, strip_.scrollLeft] : null;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!from) return;
+      if (Math.abs(e.clientX - from[0]) > 5) moved_2 = true;
+      if (moved_2) strip_.scrollLeft = from[1] - e.clientX + from[0];
+    });
+    addEventListener("pointerup", () => {
+      from = null;
+    });
+    strip_.addEventListener("click", (e) => {
+      if (moved_2) {
+        e.stopPropagation();
+        e.preventDefault();
+        moved_2 = false;
+      }
+    }, true);
+  }
   $("tomenu").onclick = () => menu_();
   for (const i of ["look", "size", "beam", "fly"]) $(i).addEventListener("click", () => {
     list_ = "";
@@ -3845,12 +3940,13 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   const upNow = (id) => app(hor, app(precess(yrsJ()), centre(id, 0)))[2];
   const best = () => upNow("Ori") > 0.15 ? "Ori" : ["UMa", "Cyg", "Sco", "Leo", "Cas", "Cru", "Tau"].sort((a, b) => upNow(b) - upNow(a))[0];
   chosen = best();
-  goTo(PL.earth, true);
+  setMode("look", true);
   setup();
   (_d = document.fonts) == null ? void 0 : _d.ready.then(() => dirty = true);
   requestAnimationFrame(frame);
   const at = PL[location.hash.slice(1)];
   if (at) goTo(at, true);
+  if (location.hash === "#out") setMode("fly");
   if (location.hash === "#line") setMode("size");
   if (location.hash === "#light") setMode("beam");
   if (location.hash.startsWith("#watch")) {

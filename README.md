@@ -1,8 +1,8 @@
 # Any Sky
 
-A space explorer for families. Fly to 112 places, from an astronaut and the Space Station to planets, moons, asteroids, nebulas, galaxies and black holes, stand on Mars and the Moon, look up at tonight's real sky, line things up by size, ride a beam of light, or zoom out from Earth to the edge of everything.
+A space explorer for families. Fly to 112 places, from an astronaut and the Space Station to planets, moons, asteroids, nebulas, galaxies and black holes, stand on Mars and the Moon, look up at tonight's real sky (that's where it opens), line things up by size, ride a beam of light, or zoom out from Earth to the edge of everything.
 
-Watch it happen in 3D: fly into the Pillars of Creation, over the Cosmic Cliffs and through Saturn's rings, or see the Moon being made, the solar system being born, two black holes crashing and the web of galaxies growing. Guided trips string them together.
+Watch it happen: fly to the Moon and back with Apollo 11 and land on Mars, cut from real NASA footage. Or in 3D, fly into the Pillars of Creation, over the Cosmic Cliffs and through Saturn's rings, or see the Moon being made, the solar system being born, two black holes crashing and the web of galaxies growing. Guided trips string them together.
 
 It runs entirely in the browser: no accounts, no tracking, nothing to install. If you set your location, it stays on your device.
 

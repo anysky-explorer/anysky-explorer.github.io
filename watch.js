@@ -48,7 +48,7 @@ const Watch = (() => {
   {
     const o = { ...EV };
     for (const k in EV) delete EV[k];
-    for (const k of ["deep", "cliffs", "percy", "rings", "fall", "dino", "moon", "birth", "nova", "holes", "torn", "crash", "web"]) EV[k] = o[k] || Films[k] || Shows.EV[k];
+    for (const k of ["deep", "cliffs", "apollo", "percy", "rings", "fall", "dino", "moon", "birth", "nova", "holes", "torn", "crash", "web"]) EV[k] = o[k] || Films[k] || Shows.EV[k];
   }
   const box = $("watchv"), gc = $("wgl"), TIER = self.SKY_TIER || 0;
   let gl;
@@ -995,7 +995,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
     } catch {
     }
     if (vid.muted === loud) vid.muted = !loud;
-    (_a = Music.duck) == null ? void 0 : _a.call(Music, loud && playing && U < E.loud);
+    (_a = Music.duck) == null ? void 0 : _a.call(Music, loud && playing && (E.loud.map ? E.loud.some((a) => U >= a[0] && U < a[1]) : U < E.loud));
     if (playing && vid.paused && vid.readyState >= 2 && !vid.ended) {
       const p = vid.play();
       if (p) p.catch((e) => {

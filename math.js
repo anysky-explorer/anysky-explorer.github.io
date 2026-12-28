@@ -44,7 +44,7 @@ const starAt = (s, myr) => [s[0] + s[3] * myr, s[1] + s[4] * myr, s[2] + s[5] * 
 const footRoom = () => {
   const bar = [...document.querySelectorAll("footer")].find((e) => !e.hidden), plate = document.getElementById("plate");
   if (!bar) return 60;
-  const r = bar.getBoundingClientRect(), H = innerHeight, z = bar.querySelector(".zo"), b = z ? H - z.getBoundingClientRect().top : bar.id === "lookbar" || innerWidth <= 960 ? H - r.top : H - r.bottom;
+  const r = bar.getBoundingClientRect(), H = innerHeight, z = bar.querySelector(".zo"), b = z ? H - z.getBoundingClientRect().top : bar.id === "lookbar" || innerWidth <= 960 ? H - r.top : H - bar.querySelector(".do").getBoundingClientRect().bottom;
   document.body.style.setProperty("--foot", Math.round(b) + "px");
   return Math.max(b + plate.offsetHeight, H - r.top) + 8;
 };
