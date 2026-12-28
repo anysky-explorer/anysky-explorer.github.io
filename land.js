@@ -350,7 +350,6 @@ const Land = (() => {
     push = 0;
     words();
   };
-  $("lup").onclick = () => Land.leave(S.of);
   new ResizeObserver(size).observe(box);
   return { SITES, leave() {
   }, all() {

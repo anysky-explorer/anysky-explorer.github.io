@@ -833,12 +833,68 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     handled = 1e15;
     glide = { t: 0, ms: still ? 1 : 3800 / Math.max(0.5, Math.min(3, speed)), yaw: [yaw, y + 6.283185 * Math.round((yaw - y) / 6.283185)], pitch: [pitch, Math.asin(Math.max(-1, Math.min(1, v[2])))], roll: roll - 6.283185 * Math.round(roll / 6.283185), D: [D, p.id === "earth" ? p.R * 1.0024 : Math.max(floor_(), p.R * 1.16)], R: p.R };
   }
+  const SITEPIC = new Image();
+  SITEPIC.onload = () => {
+    dirty = true;
+  };
+  SITEPIC.src = "thumb/more.webp";
+  function pins_(F3, e, ph) {
+    if (hop || pxOf(place) < 60) return;
+    const R = w < 600 ? 19 : 25, L = SPOTS[place.id].filter((s) => s[3]).map((s) => {
+      const o = (s[1] - (MID[place.id] || 0)) * RAD + ph, v = [Math.cos(s[0] * RAD) * Math.cos(o), Math.cos(s[0] * RAD) * Math.sin(o), Math.sin(s[0] * RAD)];
+      return [s, dot(v, e) > 1.03 || dot(v, e) > 1 + (len(e) - 1) * 0.2 ? flat(seen(add(place.pos, app(flip(F3), v), place.R))) : null];
+    }).filter((o) => o[1] && o[1][0] > 0 && o[1][0] < w && o[1][1] > 70 && o[1][1] < h);
+    for (const [s, q] of L) {
+      const y = q[1] - R - 13, k = MORE.indexOf(s[3]), W = SITEPIC.width / 5, H = SITEPIC.height / 5;
+      if (y < 60) continue;
+      c.strokeStyle = "#fff";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(q[0], q[1]);
+      c.lineTo(q[0], y + R);
+      c.stroke();
+      c.beginPath();
+      c.arc(q[0], q[1], 3, 0, 7);
+      c.fillStyle = "#fff";
+      c.fill();
+      c.save();
+      c.shadowColor = "#000000b0";
+      c.shadowBlur = 10;
+      c.beginPath();
+      c.arc(q[0], y, R, 0, 7);
+      c.fillStyle = "#1a1917";
+      c.fill();
+      c.restore();
+      if (W) {
+        c.save();
+        c.beginPath();
+        c.arc(q[0], y, R, 0, 7);
+        c.clip();
+        c.drawImage(SITEPIC, k % 5 * W + (W - H) / 2, Math.floor(k / 5) * H, H, H, q[0] - R, y - R, R * 2, R * 2);
+        c.restore();
+      }
+      c.beginPath();
+      c.arc(q[0], y, R, 0, 7);
+      c.lineWidth = 2.5;
+      c.stroke();
+      c.font = '500 15px Sky,"Segoe UI",sans-serif';
+      const m = c.measureText(s[2]).width, left = q[0] + R + 9 + m > w - 8, m0 = mute;
+      mute = false;
+      text(s[2], left ? q[0] - R - 8 - m : q[0] + R + 8, y + 5, { s: 15, w: 1, c: "#fff", a: "left", force: true });
+      mute = m0;
+      boxes.push([q[0] - R, y - R, q[0] + R, q[1] + 4]);
+      hits.push([[q[0], y + 8], { spot: [s[0], s[1]], land: s[3], pin: true }]);
+    }
+  }
   function onGround() {
     const L = SPOTS[place.id], home2 = place.id === "earth", a = 1 - (home2 ? smooth(3.4, 4.6, D / place.R) : smooth(1.75, 2.4, D / place.R));
-    if (!L || hop || a <= 0.02) return;
+    if (!L || hop || a <= 0.02 && !L.some((s) => s[3])) return;
     const F3 = place.id === "moon" ? moonFrame(place) : home2 ? turned() : poleFrame(place), sun = app(F3, unit(mul(place.pos, -1))), e = mul(app(F3, add(eye(), place.pos, -1)), 1 / place.R), ph = spun(place, sun);
+    if (L.some((s) => s[3])) pins_(F3, e, ph);
+    if (a <= 0.02) return;
     c.globalAlpha = a;
     for (const [la, lo, n, ld] of L) {
+      if (ld) continue;
       const o = (lo - (MID[place.id] || 0)) * RAD + ph, v = [Math.cos(la * RAD) * Math.cos(o), Math.cos(la * RAD) * Math.sin(o), Math.sin(la * RAD)];
       if (dot(v, e) < 1 + Math.min(0.02, (len(e) - 1) * 0.3)) continue;
       const q = flat(seen(add(place.pos, app(flip(F3), v), place.R)));
@@ -1241,17 +1297,15 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       }
     }
     if (chosen) nameFig(FIG[chosen], t, "#ffffff", 15, 600);
-    const pole = app(M, flip(precess(yrsJ()))[2]), q = above(pole) && flat(pole);
-    if (q) {
-      c.beginPath();
-      c.moveTo(q[0] - 6, q[1]);
-      c.lineTo(q[0] + 6, q[1]);
-      c.moveTo(q[0], q[1] - 6);
-      c.lineTo(q[0], q[1] + 6);
-      c.strokeStyle = "#fff";
-      c.lineWidth = 1.3;
-      c.stroke();
-      text("Sky turns around here", q[0], q[1] + 22, { s: 13, c: "#b9c0e6" });
+    {
+      const v = seen(starAt(S[POLARIS], yrsJ() / 1e6)), q = above(v) && flat(v);
+      if (q) {
+        c.beginPath();
+        c.arc(q[0], q[1], 2.6, 0, 7);
+        c.fillStyle = "#fff";
+        c.fill();
+        text("North Star", q[0], q[1] + 20, { s: 14, c: "#fff" });
+      }
     }
     ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"].forEach((n, i) => {
       const a = i * 45 * RAD, p = flat(app(hor.V, [Math.sin(a), Math.cos(a), -0.035]));
@@ -1430,7 +1484,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     if (cut) c.restore();
     cut = false;
   };
-  const NEAR_ = ["Sirius", "Proxima Centauri", "Alpha Centauri", "Rigil Kentaurus", "Vega", "Altair", "Procyon", "Barnard’s Star", "Fomalhaut", "Tau Ceti", "Pollux"].map((n) => S.findIndex((s) => s[8] === n)).filter((i) => i >= 0);
+  const POLARIS = S.findIndex((s) => s[8] === "Polaris"), NEAR_ = ["Sirius", "Proxima Centauri", "Alpha Centauri", "Rigil Kentaurus", "Vega", "Altair", "Procyon", "Barnard’s Star", "Fomalhaut", "Tau Ceti", "Pollux"].map((n) => S.findIndex((s) => s[8] === n)).filter((i) => i >= 0);
   function overFly() {
     var _a2, _b2, _c2, _d2;
     cut = mask();
@@ -1831,8 +1885,14 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     const F3 = flip(stand(p)), [a, e] = p.from.map((v2) => v2 * RAD), d = app(F3, [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]), up = app(F3, [0, 0, 1]), f = mul(d, -1), x = unit(cross(up, f)).map((v2) => -v2), b = basis(1, 0), v = app(b, f), y = Math.atan2(v[1], v[0]), t = Math.asin(Math.max(-1, Math.min(1, v[2]))), n = face(y, t, 0), X = dot(cross(x, f), up) > 0 ? x : mul(x, -1);
     return [y, t, Math.atan2(dot(X, n.u), dot(X, n.x))];
   }
+  const FACING = { moon: [6, 8], mars: [4, 122] };
+  function facing(p, la, lo) {
+    const F3 = p.id === "moon" ? moonFrame(p) : poleFrame(p), sun = app(F3, unit(mul(p.pos, -1))), o = (lo - (MID[p.id] || 0)) * RAD + spun(p, sun), v = app(basis(1, solarK(p)), mul(app(flip(F3), [Math.cos(la * RAD) * Math.cos(o), Math.cos(la * RAD) * Math.sin(o), Math.sin(la * RAD)]), -1));
+    return [Math.atan2(v[1], v[0]), Math.asin(Math.max(-1, Math.min(1, v[2])))];
+  }
   function pose(p) {
     var _a2;
+    if (FACING[p.id] && !p.line) return facing(p, ...FACING[p.id]);
     if (p.kind === "mesh") return beside3(p);
     if (p.kind === "view") return p.id === "system" ? [(() => {
       const v = app(basis(1, 0), unit(PL.earth.pos));
@@ -2226,7 +2286,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     far_();
     dirty = true;
   }
-  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], saturn: ["!rings", "Fly through the rings"] };
+  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], saturn: ["!rings", "Fly the rings"] };
   const KNOWN = { you: ["An astronaut", 18e-4, "size/astro.webp", "astronauts"], esb: ["Empire State Building", 0.443, "", "Empire State Buildings"], town: ["Manhattan, end to end", 21.6, "", "Manhattans"], moon: ["Our Moon", 3474.8, "far/moon.webp", "Moons"], earth: ["Earth", 12742, "far/earth.webp", "Earths"], sun: ["Our Sun", 1391400, "far/sun.webp", "Suns"], solar: ["Our whole solar system", 9e9, "size/solar.jpg", "solar systems"], gap: ["Sun to the next star", 4017e10, "", ""], milky: ["Our Milky Way", 946e15, "size/milky.jpg", "Milky Ways"] };
   const known = (p, W) => p.id === "earth" ? "moon" : p.kind === "hole" ? W < 1e9 ? "sun" : "solar" : W < 0.3 ? "you" : W < 9 ? "esb" : W < 100 ? "town" : p.id === "moon" || p.id === "sun" ? "earth" : W < 1e3 ? "moon" : p.kind === "star" ? "sun" : W < 1e6 ? "earth" : W < 1e13 ? "solar" : W < 4e15 ? "gap" : "milky";
   function portrait(p, W) {
@@ -2392,7 +2452,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("sizes").hidden = !place || place.kind === "view";
     $("home").hidden = (place == null ? void 0 : place.id) !== "earth";
     $("lhere").hidden = !["moon", "mars"].includes(place == null ? void 0 : place.id) && !INSIDE[place == null ? void 0 : place.id];
-    $("lhere").textContent = ((_a2 = INSIDE[place == null ? void 0 : place.id]) == null ? void 0 : _a2[1]) || "Land here";
+    $("lhere").textContent = ((_a2 = INSIDE[place == null ? void 0 : place.id]) == null ? void 0 : _a2[1]) || "Stand there";
     plate();
     $("visit").ariaPressed = !!place && mode === "fly";
     $("fly").ariaPressed = !!cz;
@@ -2452,7 +2512,51 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   Ride.all = () => gallery("size");
   Beam.all = () => gallery("beam");
   $("find").onclick = () => gallery("find");
-  Land.leave = (id) => goTo(PL[id], true);
+  Land.leave = (id) => {
+    const at2 = Land.SITES[Land.s.id].at;
+    goTo(PL[id], true);
+    if (!still) {
+      const y = yaw, t = pitch, D1 = D;
+      visitSpot(...at2);
+      const y0 = glide.yaw[1], n = 6.283185 * Math.round((y0 - y) / 6.283185);
+      glide.yaw = [y0, y + n];
+      glide.pitch = [glide.pitch[1], t];
+      glide.roll = 0;
+      glide.D = [PL[id].R * 1.16, D1];
+      glide.ms = 2600;
+    }
+    reveal();
+  };
+  let from_ = null;
+  const wayBack = () => {
+    var _a2, _b2;
+    const id = guide ? null : mode === "land" ? (_a2 = Land.SITES[Land.s.id]) == null ? void 0 : _a2.of : mode === "watch" && from_ && ((_b2 = INSIDE[from_]) == null ? void 0 : _b2[0]) === "!" + Watch.s.id ? from_ : null;
+    if (mode === "fly" || mode === "look") from_ = null;
+    const b = $("lup");
+    b.hidden = !id;
+    if (id && b.dataset.to !== id) {
+      b.dataset.to = id;
+      b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>';
+      b.lastChild.textContent = "Back to " + PL[id].n.replace(/^The /, "the ");
+    }
+    document.body.classList.toggle("sites", mode === "fly" && !!FACING[place == null ? void 0 : place.id] && !cz);
+  };
+  $("lup").onclick = () => {
+    const id = $("lup").dataset.to;
+    mode === "land" ? Land.leave(id) : goTo(PL[id], true);
+    wayBack();
+  };
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("lup").hidden && !document.querySelector("dialog[open]") && $("pace").hidden) $("lup").click();
+  });
+  const folded = (v) => {
+    document.body.classList.toggle("nostrip", v);
+    for (const b of document.querySelectorAll(".fold")) b.ariaLabel = v ? "Show the pictures" : "Hide the pictures";
+    store.set("fold", v ? "1" : "");
+    dispatchEvent(new Event("resize"));
+  };
+  for (const b of document.querySelectorAll(".fold")) b.onclick = () => folded(!document.body.classList.contains("nostrip"));
+  if (store.get("fold")) folded(true);
   function land(id) {
     const s = Land.SITES[id];
     tour = null;
@@ -2574,7 +2678,13 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   Beam.visit = Ride.visit;
   Beam.touched = Ride.touched;
   $("land").onclick = () => gallery("land");
-  $("lhere").onclick = () => INSIDE[place.id] ? see(INSIDE[place.id][0]) : land(place.id === "moon" ? "a11" : "airey");
+  $("lhere").onclick = () => {
+    if (!INSIDE[place.id]) return gallery("land");
+    const id = place.id;
+    see(INSIDE[id][0]);
+    from_ = id;
+    wayBack();
+  };
   $("visit").onclick = () => gallery();
   $("explore").onclick = () => {
     $("explore").blur();
@@ -2723,7 +2833,10 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   for (const t of TABS) for (const g of t[1]) g[1] = [...new Set(g[1].split(" "))].filter((i) => PL[i]).join(" ");
   const SCREENS = {
     places: { h: "Places", tabs: TABS, of: ofGroups(GROUPS.filter((g) => !/[@!]/.test(g[1]))), now: () => mode === "land" ? "@" + Land.s.id : mode === "watch" ? "!" + Watch.s.id : place == null ? void 0 : place.id },
-    land: { h: "Stand there", wide: "three", of: only("Stand on the ground"), now: () => mode === "land" && "@" + Land.s.id },
+    land: { h: "Stand there", wide: "three", of: () => {
+      const G = only("Stand on the ground")(), id = mode === "fly" && FACING[place == null ? void 0 : place.id] ? place.id : null;
+      return id ? G.map(([n, l]) => [n, l.filter((o) => Land.SITES[o.id.slice(1)].of === id)]) : G;
+    }, now: () => mode === "land" && "@" + Land.s.id },
     watch: { h: "Watch it happen", wide: "three", of: only("Watch it happen"), now: () => mode === "watch" && "!" + Watch.s.id },
     trips: { h: "Guided trips", wide: "two", of: () => [["", TRIPS.map((T, i) => ({ id: "t" + i, n: T.n, x: T.x, pic: T.p, go: () => {
       guide = { trip: T };
@@ -2769,7 +2882,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     if (T_ && !(tab_ && inTab(tab_, here2))) tab_ = T_.find((t, i) => i && inTab(t, here2)) || T_.find((t) => inTab(t, here2)) || tab_ || T_[0];
     drawTabs(X);
     const key = k + (T_ ? tab_[0] : "");
-    if (screen_ !== key || k === "find" || k === "out") {
+    if (screen_ !== key || k === "find" || k === "land" || k === "out") {
       screen_ = key;
       $("all").replaceChildren(...(T_ ? tab_[1].map(([n, l]) => [n, l.split(" ").map((id) => placeItem(id))]) : G_).flatMap(([n, l]) => {
         if (!l.length) return [];
@@ -2868,7 +2981,10 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       }
     }
   }
-  setInterval(strip, 250);
+  setInterval(() => {
+    strip();
+    wayBack();
+  }, 250);
   strip_.addEventListener("wheel", (e) => {
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 0 : e.deltaY;
     if (d) strip_.scrollLeft += d;
@@ -3619,6 +3735,10 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     }, ms);
   };
   function tap(e) {
+    if (place && mode === "fly" && !hop) {
+      const z = ov.getBoundingClientRect(), p = hits.find(([q, p2]) => p2.pin && Math.hypot(q[0] - e.clientX + z.left, q[1] - 8 - e.clientY + z.top) < 32);
+      if (p) return land(p[1].land);
+    }
     if (quiet() && mode === "fly" && document.body.classList.contains("clean") | (down_ == null ? void 0 : down_.calm)) {
       $("hint").hidden = true;
       return reveal();
@@ -3780,7 +3900,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   let ticked = 0, fixed = 0, slow = 20, last = 0;
   const ez = (x) => x * x * (3 - 2 * x), mix = (a, b, x) => a + (b - a) * x;
   function frame(now) {
-    var _a2, _b2;
+    var _a2, _b2, _c2;
     if (mode === "size" || mode === "beam" || mode === "land" || mode === "watch") {
       last = now;
       return requestAnimationFrame(frame);
@@ -3837,7 +3957,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       } else if (!still || tour) {
         if (now - handled > 3500 && !ptr.size && D < place.R * 40 && D > place.R * 1.8) {
           if (place.kind === "mesh") around(stand(place)[2], place.rock ? dt * 12e-5 * Math.min(6, speed) : Math.cos((clockS - ((_b2 = place.t0) != null ? _b2 : place.t0 = clockS)) * 0.16) * dt * 9e-5 * Math.min(4, speed));
-          else yaw += dt * 7e-5 * Math.min(6, speed);
+          else yaw += FACING[place.id] && !tour ? Math.cos((clockS - ((_c2 = place.t0) != null ? _c2 : place.t0 = clockS)) * 0.16) * dt * 4e-5 : dt * 7e-5 * Math.min(6, speed);
           dirty = true;
         } else if (["hole", "star"].includes(place.kind) && D < place.R * 60) dirty = true;
       }
@@ -3957,7 +4077,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     landing = location.hash.slice(6);
     setMode("land");
   }
-  self.__sky = { PL, cards: () => hits.filter((h2) => !h2[1].dive && !h2[1].land).map((h2) => [h2[0][0], h2[0][1], h2[1].id]), look() {
+  self.__sky = { PL, lands: () => hits.filter((h2) => h2[1].pin).map((h2) => [Math.round(h2[0][0]), Math.round(h2[0][1] - 8), h2[1].land]), cards: () => hits.filter((h2) => !h2[1].dive && !h2[1].land).map((h2) => [h2[0][0], h2[0][1], h2[1].id]), look() {
     setup();
     return { f: M[2], r: D / ((place == null ? void 0 : place.R) || 1) };
   }, near(k) {
