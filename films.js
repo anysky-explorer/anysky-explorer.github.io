@@ -1,0 +1,56 @@
+const Films = (() => {
+  const cut = (secs, L, o) => ({ secs, look: [0, 0], says: L.map(([s, a, b]) => [s / secs, a, b]), ...o });
+  return {
+    percy: cut(314.6, [
+      [0, "Seven months from home", "This really happened on February 18, 2021. No camera was outside yet, so this part is NASA’s animation"],
+      [12.5, "It is on its own", "A radio call takes 11 minutes to reach Mars, so nobody can steer it from home"],
+      [21.5, "Into the air at 12,000 miles an hour", "From the ground it would look like a shooting star"],
+      [29.5, "Wrapped in fire", "The shield gets about as hot as lava"],
+      [37, "Almost slow enough", "Get ready for the parachute"],
+      [43.7, "Now the real film", "Cameras on the spacecraft saw all of this. The parachute opens, slowed down"],
+      [52.5, "A secret message", "The red and white pattern spells Dare Mighty Things in code"],
+      [58.1, "The same moment at full speed", "It opens in less than a second"],
+      [66.1, "The heat shield drops away", "The real view from 6 miles up. That voice is mission control"],
+      [82, "Falling toward Mars", "The rover checks the ground against its own map"],
+      [104, "An ancient river delta", "A river ran into a lake here billions of years ago"],
+      [136, "It picks its own landing spot", "It has to stay clear of cliffs, craters and soft sand"],
+      [160.3, "Let go and fire the jets", "The parachute is gone. Now eight jets slow the fall"],
+      [182, "Almost down", "The stripes are ripples of sand, and the bright dots are rocks"],
+      [198.5, "Dust starts to fly", "The jets are about 65 feet up"],
+      [202.5, "The sky crane", "That is the real rover, hanging on ropes under its jet pack"],
+      [214, "Touchdown", "Safe on the ground"],
+      [218.9, "The jet pack flies away", "It crashes far off, on purpose, to keep the rover safe"],
+      [222.5, "Mission control", "These people worked on this for years"],
+      [229.1, "The same moment, looking up", "What the rover saw as the jet pack let it down"],
+      [246.1, "And looking straight down", "The jets stir up a storm of dust"],
+      [258.6, "Caught from space", "Another spacecraft took this real photo while it fell. The bright dot is the parachute"],
+      [269.6, "What it left behind", "A year later, its little helicopter flew over the broken shell"],
+      [288.6, "The first look around", "A real picture from the ground. Tap below to stand here yourself"]
+    ], { chip: "Land on Mars with Perseverance", of: "mars", go: "Stand where it landed", land: "first", reel: "film/mars.mp4", loud: 229 / 314.6 }),
+    dino: cut(248.7, [
+      [0, "A mountain in space", "66 million years ago, a rock about 6 miles wide was heading our way. This part is NASA’s animation"],
+      [23.1, "A real asteroid", "This is Bennu, built from real spacecraft photos. The one that hit us was about 20 times wider"],
+      [35.1, "Meanwhile, on Earth", "Dinosaurs had been here for more than 160 million years"],
+      [47.1, "A real dinosaur", "This one is 77 million years old. Even some of its skin turned to stone"],
+      [57.1, "It was headed here", "What is now the coast of Mexico"],
+      [68.1, "Nothing could stop it", "NASA’s animation again"],
+      [75.7, "The sky catches fire", "Real film from a NASA capsule hitting the air. The asteroid came in almost twice as fast"],
+      [91, "Just a few seconds", "That is how long it took to go from space to the ground"],
+      [105.7, "Impact", "A real flash from a NASA lab, made by one tiny bead"],
+      [110.7, "A real crash in space", "NASA hit this comet on purpose in 2005. The one that hit us was trillions of times stronger"],
+      [119.7, "Melted rock rains down", "NASA drew these scenes of a much younger Earth. This day was a lot like it"],
+      [131.7, "Forests burn", "These are real fires from our time. Back then they may have burned around the world"],
+      [141.7, "Smoke spreads", "A real photo from the space station"],
+      [149.7, "Dust shoots up high", "This is a real volcano. The impact threw up far, far more"],
+      [158.7, "The light fades", "Dust and smoke wrapped around the whole planet"],
+      [166.7, "Dark and cold", "Plants could not grow for a year or more. Three out of four kinds of living things died out"],
+      [179.7, "Slowly, the sky clears", "Sunlight comes back"],
+      [187.7, "The crater is still there", "It is 110 miles wide, buried under Mexico and the sea"],
+      [196.7, "Mapped from a space shuttle", "Look for a faint curve in the ground"],
+      [207.7, "The edge of the crater", "The white line follows it. The other half is under the sea"],
+      [216.7, "Not all the dinosaurs died", "A few small ones with feathers made it"],
+      [223.7, "We call them birds", "Real bald eagles at NASA’s Kennedy Space Center"],
+      [231.7, "A living dinosaur", "This young one is learning to fly"]
+    ], { chip: "The asteroid that ended the dinosaurs", of: "eros", go: "Visit an asteroid", reel: "film/dino.mp4", loud: 0 })
+  };
+})();
