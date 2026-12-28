@@ -845,7 +845,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       return [s, dot(v, e) > 1.03 || dot(v, e) > 1 + (len(e) - 1) * 0.2 ? flat(seen(add(place.pos, app(flip(F3), v), place.R))) : null];
     }).filter((o) => o[1] && o[1][0] > 0 && o[1][0] < w && o[1][1] > 70 && o[1][1] < h);
     for (const [s, q] of L) {
-      const y = q[1] - R - 13, k = MORE.indexOf(s[3]), W = SITEPIC.width / 5, H = SITEPIC.height / 5;
+      const y = q[1] - R - 13, k = MORE.indexOf(s[3]), W = SITEPIC.width / 5, H = SITEPIC.height / 6;
       if (y < 60) continue;
       c.strokeStyle = "#fff";
       c.lineWidth = 2;
@@ -2286,7 +2286,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     far_();
     dirty = true;
   }
-  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], saturn: ["!rings", "Fly the rings"] };
+  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], orion: ["!forion", "Fly inside"], bubble: ["!fbubble", "Fly inside"], crab: ["!fcrab", "Fly inside"], helix: ["!fhelix", "Fly through"], horse: ["!fhorse", "Fly closer"], saturn: ["!rings", "Fly the rings"] };
   const KNOWN = { you: ["An astronaut", 18e-4, "size/astro.webp", "astronauts"], esb: ["Empire State Building", 0.443, "", "Empire State Buildings"], town: ["Manhattan, end to end", 21.6, "", "Manhattans"], moon: ["Our Moon", 3474.8, "far/moon.webp", "Moons"], earth: ["Earth", 12742, "far/earth.webp", "Earths"], sun: ["Our Sun", 1391400, "far/sun.webp", "Suns"], solar: ["Our whole solar system", 9e9, "size/solar.jpg", "solar systems"], gap: ["Sun to the next star", 4017e10, "", ""], milky: ["Our Milky Way", 946e15, "size/milky.jpg", "Milky Ways"] };
   const known = (p, W) => p.id === "earth" ? "moon" : p.kind === "hole" ? W < 1e9 ? "sun" : "solar" : W < 0.3 ? "you" : W < 9 ? "esb" : W < 100 ? "town" : p.id === "moon" || p.id === "sun" ? "earth" : W < 1e3 ? "moon" : p.kind === "star" ? "sun" : W < 1e6 ? "earth" : W < 1e13 ? "solar" : W < 4e15 ? "gap" : "milky";
   function portrait(p, W) {
@@ -2789,12 +2789,12 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("gnext").style.setProperty("--p", end || still ? 1 : film ? n.ready ? 0.9 * n.T + 0.1 * p : 0 : p);
     if (p >= 1 && !end) step(guide.i + 1);
   }, 250);
-  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo".split(" ");
+  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo forion fbubble fcrab fhelix fhorse".split(" ");
   function pictureOf(el, id) {
     const s = el.style;
     if (/^[@!*]/.test(id)) {
       const k2 = MORE.indexOf(id.slice(1));
-      s.background = `#1a1917 url(thumb/more.webp) ${k2 % 5 / 4 * 100}% ${Math.floor(k2 / 5) / 4 * 100}%/500% 500%`;
+      s.background = `#1a1917 url(thumb/more.webp) ${k2 % 5 / 4 * 100}% ${Math.floor(k2 / 5) / 5 * 100}%/500% 600%`;
       return el;
     }
     const k = PLACES.indexOf(PL[id]), R = Math.ceil(PLACES.length / 10);

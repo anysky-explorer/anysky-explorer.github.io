@@ -13,6 +13,41 @@ const Watch = (() => {
       [0.5, "The edge of a giant bubble", "Light from huge young stars above is carving it out"],
       [0.78, "New stars are hiding in here", "Only a heat-seeing telescope like Webb can spot them"]
     ] },
+    forion: { chip: "Fly into the Orion Nebula", secs: 78, of: "orion", dist: [[0, 1], [1, 1]], look: [0, 0], says: [
+      [0, "The Orion Nebula", "You can see it with your own eyes in Orion’s sword. This is a real picture from a telescope in Chile. Now we fly in"],
+      [0.2, "It is a giant glowing bowl", "It was hollowed out of a dark cloud. How deep everything goes is partly our guess"],
+      [0.42, "The bright heart", "Four huge young stars light up almost all of this"],
+      [0.62, "A nursery for stars", "About 3,000 young stars live in here. Many have planets starting to form around them"],
+      [0.84, "Walls of gas and dust", "This whole view is more than 20 light-years wide"]
+    ] },
+    fbubble: { chip: "Fly into the Bubble Nebula", secs: 74, of: "bubble", dist: [[0, 1], [1, 1]], look: [0, 0], says: [
+      [0, "The Bubble Nebula", "Made from Hubble’s real picture. Now we fly in"],
+      [0.2, "One star is blowing this bubble", "Its wind races out at 4 million miles an hour"],
+      [0.42, "Through the skin", "The bubble is about 7 light-years wide. Its far side is partly our guess"],
+      [0.6, "The star that did it", "It is about 45 times as heavy as our Sun"],
+      [0.82, "Inside the bubble", "The gold clouds are thick, cold gas that the wind can’t push away as easily"]
+    ] },
+    fhelix: { chip: "Fly through the Helix Nebula", secs: 70, of: "helix", dist: [[0, 1], [1, 1]], look: [0, 0], says: [
+      [0, "The Helix Nebula", "Made from Hubble’s real picture. Now we fly in"],
+      [0.2, "We are looking down a tunnel", "A dying star puffed off its outer layers. How deep it goes is partly our guess"],
+      [0.45, "Thousands of knots", "Each one is a clump of gas about as wide as our solar system"],
+      [0.68, "The star is still in the middle", "What’s left is small, very hot and slowly fading"],
+      [0.86, "This is our Sun’s future", "In about 5 billion years, it will do this too"]
+    ] },
+    fhorse: { chip: "Fly up to the Horsehead", secs: 70, of: "horse", dist: [[0, 1], [1, 1]], look: [0, 0], says: [
+      [0, "The Horsehead Nebula", "Made from Hubble’s real picture, taken in heat light. Now we fly in"],
+      [0.2, "A tower of cold gas and dust", "It stands a few light-years tall. How deep it goes is our guess"],
+      [0.45, "The horse’s mane", "Light from a bright star above is slowly wearing it away"],
+      [0.7, "A new star near the top", "It is breaking out of the cloud it was born in"],
+      [0.86, "It won’t last forever", "In about 5 million years, the horse will be gone"]
+    ] },
+    fcrab: { chip: "Fly into the Crab Nebula", secs: 72, of: "crab", dist: [[0, 1], [1, 1]], look: [0, 0], says: [
+      [0, "The Crab Nebula", "Made from Webb’s real picture. Now we fly in"],
+      [0.2, "People saw this star explode", "In the year 1054, it was so bright that you could see it in the daytime"],
+      [0.42, "Through the glowing threads", "They are the star’s torn-off outer layers. How deep each one goes is our guess"],
+      [0.64, "The blue haze", "Tiny bits of matter whipped to nearly the speed of light"],
+      [0.84, "A city-sized star did all this", "It spins 30 times every second and keeps the whole cloud glowing"]
+    ] },
     crash: { chip: "Two galaxies collide", secs: 98, of: "antenn", look: [0, 0], way: [[0, 0, 74, 0.5, 0.62, 0], [0.1, 0.05, 26, 0.7, 0.95, "a"], [0.19, 0.1, 30, 0.9, 0.8, "b"], [0.29, 0.17, 27, 1.1, 0.5, 0], [0.38, 0.24, 50, 1.3, 0.8, 0], [0.48, 0.36, 66, 1.5, 1, 0], [0.57, 0.46, 26, 1.7, 0.75, "b"], [0.68, 0.57, 21, 2, 0.6, 0], [0.8, 0.72, 58, 2.3, 0.8, 0], [0.9, 0.88, 24, 2.6, 0.5, 0], [1, 1, 44, 2.9, 0.55, 0]], says: [
       [0, "Two galaxies collide", "This could be our Milky Way meeting Andromeda, billions of years from now. The odds are about even"],
       [0.08, "The first galaxy", "Spiral arms full of young blue stars"],
@@ -48,7 +83,7 @@ const Watch = (() => {
   {
     const o = { ...EV };
     for (const k in EV) delete EV[k];
-    for (const k of ["deep", "cliffs", "apollo", "percy", "rings", "fall", "dino", "moon", "birth", "nova", "holes", "torn", "crash", "web"]) EV[k] = o[k] || Films[k] || Shows.EV[k];
+    for (const k of ["deep", "cliffs", "forion", "fbubble", "fcrab", "fhelix", "fhorse", "apollo", "percy", "rings", "fall", "dino", "moon", "birth", "nova", "holes", "torn", "crash", "web"]) EV[k] = o[k] || Films[k] || Shows.EV[k];
   }
   const box = $("watchv"), gc = $("wgl"), TIER = self.SKY_TIER || 0;
   let gl;
@@ -289,7 +324,12 @@ const Watch = (() => {
   const SIM = { crash, torn, ...Shows.SIM };
   const DEEP = {
     deep: { f: "deep3", n: "cmbpq", lays: [2, 1, 0], tall: 1.731, e0: [5.3, -5.9, 14], box: [230, 250, 600, 760], pad: 0.04, way: [[0, 5.3, -5.9, 14, 5.3, -5.9, 0, 2.3], [0.22, 5.5, -6.1, 8.8, 5.4, -5.7, 0, 1.75], [0.45, 6.3, -6, 5.2, 5.9, -5, -0.6, 1.25], [0.66, 7.3, -5, 3.4, 6.3, -4.1, -1.6, 1.15], [0.84, 7.3, -4, 1.7, 6.5, -3.3, -2.4, 1.15], [1, 6.6, -3.5, 0.9, 7, -2.8, -2.6, 1.2]] },
-    cliffs: { f: "cl3", n: "--bpq", lays: [2], tall: 0.5792, e0: [4.5, -2.6, 14], box: [0, 0, 900, 521.3], pad: 0.015, wide: 0.54, side: 0.45, way: [[0, 4.5, -2.55, 14, 4.5, -2.45, 0, 3.9], [0.25, 3.1, -2.7, 9.6, 3.3, -2.35, 0, 2.6], [0.5, 2.9, -2.35, 7, 3.7, -2.05, 0, 1.9], [0.76, 4.1, -2.1, 5.7, 4.7, -2.1, 0.2, 1.7], [1, 5, -1.95, 5.2, 5.35, -2.1, 0.3, 1.75]] }
+    cliffs: { f: "cl3", n: "--bpq", lays: [2], tall: 0.5792, e0: [4.5, -2.6, 14], box: [0, 0, 900, 521.3], pad: 0.015, wide: 0.54, side: 0.45, way: [[0, 4.5, -2.55, 14, 4.5, -2.45, 0, 3.9], [0.25, 3.1, -2.7, 9.6, 3.3, -2.35, 0, 2.6], [0.5, 2.9, -2.35, 7, 3.7, -2.05, 0, 1.9], [0.76, 4.1, -2.1, 5.7, 4.7, -2.1, 0.2, 1.7], [1, 5, -1.95, 5.2, 5.35, -2.1, 0.3, 1.75]] },
+    forion: { f: "fly_orion", n: "--bpq", lays: [2], tall: 0.8923, e0: [4.4, -3.9, 14], box: [0, 0, 900, 803.1], pad: 0.08, wide: 0.7, side: 0.6, way: [[0, 4.4, -3.7, 14, 4.4, -3.7, 0, 1.9], [0.22, 5.4, -4.4, 8.6, 4.4, -3.6, 0, 1.6], [0.45, 4.6, -3.7, 4.2, 4, -3.4, -1.6, 1.35], [0.63, 3.6, -3.9, 2.2, 4, -3.7, -2.2, 1.2], [0.82, 4.6, -4.9, 1.9, 5.2, -3.6, -1.2, 1.15], [1, 5.7, -4.8, 3, 4, -3.2, -1.2, 1.2]] },
+    fbubble: { f: "fly_bubble", n: "-mbpq", lays: [2, 1], tall: 0.9497, e0: [4.7, -4.4, 14], box: [0, 0, 900, 854.7], pad: 0.08, wide: 0.7, side: 0.7, way: [[0, 4.7, -4.3, 14, 4.7, -4.3, 0, 1.75], [0.22, 6.4, -5.4, 8.4, 5.1, -4.6, 0, 1.55], [0.42, 5.9, -5.2, 3.8, 4.9, -4.5, -0.8, 1.25], [0.6, 4.6, -4.7, 1.1, 3.9, -3.9, -1.8, 1.1], [0.8, 5.6, -5.4, 0.4, 4.9, -4, -1.5, 1.05], [1, 5.9, -5.8, 0.1, 4.7, -4.3, -1.7, 1]] },
+    fcrab: { f: "fly_crab", n: "-mbpq", lays: [2, 1], tall: 0.871, e0: [4.5, -3.9, 14], box: [0, 0, 900, 783.9], pad: 0.08, wide: 0.62, side: 0.7, way: [[0, 4.5, -3.7, 14, 4.5, -3.7, 0, 1.75], [0.22, 5.7, -4.5, 8.8, 4.6, -3.7, 0, 1.55], [0.42, 5.3, -4.3, 5, 4.4, -3.5, -0.6, 1.3], [0.64, 4.2, -3.7, 2.7, 4.4, -3.3, -1.6, 1.15], [0.84, 4, -4.2, 2.4, 5.2, -3.9, -1.4, 1.1], [1, 3.9, -4.4, 3.4, 4.8, -3.6, -1.4, 1.2]] },
+    fhelix: { f: "fly_helix", n: "--bpq", lays: [2], tall: 1, e0: [4.4, -4.5, 14], box: [0, 0, 900, 900], pad: 0.1, wide: 0.5, side: 0.7, way: [[0, 4.4, -4.3, 14, 4.4, -4.3, 0, 1.6], [0.22, 5.9, -5.2, 8.6, 4.4, -4.2, 0, 1.45], [0.45, 5.7, -5.4, 4.6, 4.1, -3.9, 0, 1.25], [0.68, 4.7, -4.9, 2.6, 4.1, -3.8, -0.8, 1.15], [0.86, 3.9, -4.4, 2.6, 4.6, -5, -0.6, 1.1], [1, 3.6, -3.7, 4, 4.6, -4.8, -0.6, 1.2]] },
+    fhorse: { f: "fly_horse", n: "--bpq", lays: [2], tall: 0.9803, e0: [4.5, -4.2, 14], box: [0, 0, 900, 882.3], pad: 0.22, wide: 0.56, side: 0.5, way: [[0, 4.5, -3.7, 14, 4.5, -3.7, 0, 1.95], [0.22, 5.8, -4.2, 9, 4.7, -3.5, 0, 1.5], [0.45, 6.7, -3.4, 5.4, 5.8, -2.6, 0.4, 1.3], [0.7, 4.4, -2.1, 4.2, 3.5, -1.6, 0.4, 1.25], [0.86, 3.6, -2.5, 5.2, 3.8, -2.2, 0.4, 1.25], [1, 3.3, -3.3, 7.6, 4.2, -3, 0.4, 1.4]] }
   };
   const PIC = {};
   let DS = DEEP.deep;
