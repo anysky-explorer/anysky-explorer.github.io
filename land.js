@@ -187,13 +187,13 @@ const Land = (() => {
     c.clearRect(0, 0, w, h);
     c.textAlign = "center";
     c.lineJoin = "round";
-    c.font = '500 14px Lexend,"Trebuchet MS",sans-serif';
+    c.font = '600 15.5px Sky,"Segoe UI",sans-serif';
     for (const [u, v, t] of S.marks) {
       const q = spot(u * n, top - v * (top - bot));
       if (!q || q[0] < 0 || q[0] > w || q[1] < 60 || q[1] > h - foot) continue;
       const m = c.measureText(t).width / 2 + 8, x = Math.max(m, Math.min(w - m, q[0]));
       c.lineWidth = 4;
-      c.strokeStyle = "#070d28b0";
+      c.strokeStyle = "#000000b0";
       c.strokeText(t, x, q[1] - 11);
       c.fillStyle = "#fff";
       c.fillText(t, x, q[1] - 11);
@@ -209,13 +209,9 @@ const Land = (() => {
     return z < 0.05 ? null : [w / 2 + x / z * f, up() - y / z * f];
   }
   function words() {
-    $("lname").textContent = S.n + ".";
-    $("lsub").textContent = " " + S.x;
+    $("lname").textContent = S.n;
+    $("lsub").textContent = S.x;
     $("lturn").textContent = turning ? "Stop" : "Look around";
-    for (const b of $("lchips").children) {
-      b.ariaPressed = b.dataset.id === id;
-      if (b.dataset.id === id) $("lchips").scrollTo({ left: b.offsetLeft - w * 0.3, behavior: still ? "auto" : "smooth" });
-    }
   }
   function go(k) {
     var _a;
@@ -278,7 +274,7 @@ const Land = (() => {
       k.width = Math.round(w * dpr);
       k.height = Math.round(h * dpr);
     }
-    foot = $("landbar").offsetHeight;
+    foot = footRoom();
     if (S) fit();
     dirty = true;
   }
@@ -355,13 +351,6 @@ const Land = (() => {
     words();
   };
   $("lup").onclick = () => Land.leave(S.of);
-  $("lchips").replaceChildren(Object.assign(document.createElement("button"), { textContent: "See all", className: "go", onclick: () => Land.all() }), ...Object.entries(SITES).map(([k, s]) => {
-    const b = document.createElement("button");
-    b.textContent = s.chip;
-    b.dataset.id = k;
-    b.onclick = () => go(k);
-    return b;
-  }));
   new ResizeObserver(size).observe(box);
   return { SITES, leave() {
   }, all() {

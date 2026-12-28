@@ -41,3 +41,10 @@ function moon(jd) {
   return ecl2eq([r * c(lat) * c(lo), r * c(lat) * s(lo), r * s(lat)]);
 }
 const starAt = (s, myr) => [s[0] + s[3] * myr, s[1] + s[4] * myr, s[2] + s[5] * myr];
+const footRoom = () => {
+  const bar = [...document.querySelectorAll("footer")].find((e) => !e.hidden), plate = document.getElementById("plate");
+  if (!bar) return 60;
+  const r = bar.getBoundingClientRect(), H = innerHeight, z = bar.querySelector(".zo"), b = z ? H - z.getBoundingClientRect().top : bar.id === "lookbar" || innerWidth <= 960 ? H - r.top : H - r.bottom;
+  document.body.style.setProperty("--foot", Math.round(b) + "px");
+  return Math.max(b + plate.offsetHeight, H - r.top) + 8;
+};

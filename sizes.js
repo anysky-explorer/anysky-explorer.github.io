@@ -270,7 +270,7 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     else spots.sort((a, b) => Math.abs(a.i - t) - Math.abs(b.i - t));
     if (!sh) for (const s of spots) {
       const o = T[s.i], me = s.i === cur;
-      c.font = `${me ? 600 : 500} ${me ? 15 : 13}px Lexend,"Trebuchet MS",sans-serif`;
+      c.font = `${me ? 600 : 400} ${me ? 17 : 15}px Sky,"Segoe UI",sans-serif`;
       const tw = c.measureText(o.n).width, small = s.hy < 7;
       if (s.hy < (me ? 2.4 : 5) || s.x < 6 - s.hx * 0.5 || s.x > w + s.hx * 0.2) continue;
       let y = s.top - 10;
@@ -282,23 +282,23 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
       used.push(b);
       if (small && !me) c.globalAlpha = 0.75;
       c.lineWidth = 4;
-      c.strokeStyle = "#070d28cc";
+      c.strokeStyle = "#000000cc";
       c.strokeText(o.n, x, y);
-      c.fillStyle = me ? "#fff" : "#c3c9ea";
+      c.fillStyle = me ? "#fff" : "#d8d3c8";
       c.fillText(o.n, x, y);
       c.globalAlpha = 1;
     }
   }
   function back(q) {
     const used = [];
-    c.font = '500 13px Lexend,"Trebuchet MS",sans-serif';
+    c.font = '400 15px Sky,"Segoe UI",sans-serif';
     for (const s of spots.filter((s2) => s2.i >= q.a && s2.i <= q.b).sort((a, b) => (a.i === q.a ? -2 : a.i === q.b ? -1 : 0) - (b.i === q.a ? -2 : b.i === q.b ? -1 : 0) || b.i - a.i)) {
       const o = T[s.i], n = o.n.split(",")[0], tw = c.measureText(n).width, end = s.i === q.a || s.i === q.b;
       if (s.hy < 0.5) continue;
       if (s.i === q.a && s.hy < 26) {
         const y = ground() + 22, x2 = Math.max(tw / 2 + 10, s.x);
         c.lineWidth = 4;
-        c.strokeStyle = "#070d28cc";
+        c.strokeStyle = "#000000cc";
         c.strokeText(n, x2, y);
         c.fillStyle = "#fff";
         c.fillText(n, x2, y);
@@ -319,9 +319,9 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
           c.stroke();
         }
         c.lineWidth = 4;
-        c.strokeStyle = "#070d28cc";
+        c.strokeStyle = "#000000cc";
         c.strokeText(n, x, y);
-        c.fillStyle = end ? "#fff" : "#c3c9ea";
+        c.fillStyle = end ? "#fff" : "#d8d3c8";
         c.fillText(n, x, y);
         break;
       }
@@ -333,10 +333,9 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
       if (now_ !== q) {
         now_ = q;
         $("rname").textContent = q.big;
-        $("rbig").textContent = q.big;
+        $("rbig").textContent = "";
         $("rsub").textContent = q.sub;
         $("rgo").hidden = true;
-        for (const b of $("rchips").children) b.ariaPressed = false;
         $("rat").setAttribute("aria-valuetext", q.big);
       }
     } else if (i !== now_) {
@@ -347,7 +346,6 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
       $("rsub").textContent = o.sub + ".";
       $("rgo").hidden = !(o.go && Ride.has(o.go));
       $("rat").setAttribute("aria-valuetext", o.n);
-      for (const b of $("rchips").children) if (b.ariaPressed = +b.dataset.i === i) $("rchips").scrollTo({ left: b.offsetLeft - w * 0.4, behavior: still ? "auto" : "smooth" });
     }
     $("rat").value = t / N;
     $("rplay").textContent = playing ? "Pause" : t >= N - 0.01 ? "Play again" : "Play";
@@ -422,6 +420,7 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     cv.height = h * g;
     ov.width = w * dpr;
     ov.height = h * dpr;
+    footRoom();
     dirty = true;
   }
   const ptr = /* @__PURE__ */ new Map();
@@ -486,18 +485,6 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     const g = T[Math.round(t)].go;
     Ride.visit(g);
   };
-  $("rchips").replaceChildren(Object.assign(document.createElement("button"), { textContent: "See all", className: "go", onclick: () => Ride.all() }), ...T.flatMap((o, i) => {
-    if (!o.chip) return [];
-    const b = document.createElement("button");
-    b.textContent = o.chip;
-    b.dataset.i = i;
-    b.onclick = () => {
-      playing = false;
-      goal = i;
-      words();
-    };
-    return [b];
-  }));
   new ResizeObserver(size).observe(box);
   return { T, N, LOOK, all() {
   }, get at() {

@@ -1044,7 +1044,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
       [yaw, pitch] = E.look;
       free();
       came = performance.now();
-      for (const b of $("wchips").children) b.ariaPressed = b.dataset.id === k;
+      $("wtitle").textContent = E.chip;
       $("wwait").hidden = true;
       size();
       reelOn();
@@ -1067,7 +1067,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
     playing = false;
     free();
     came = performance.now();
-    for (const b of $("wchips").children) b.ariaPressed = b.dataset.id === k;
+    $("wtitle").textContent = E.chip;
     words();
     size();
     if (!gl) {
@@ -1193,7 +1193,7 @@ c+=l*2.3;o=vec4(c*k,k);}`;
     dpr = Math.min(TIER > 1 ? 1 : small ? 1.6 : 1.5, devicePixelRatio || 1);
     gc.width = Math.round(w * dpr * q);
     gc.height = Math.round(h * dpr * q);
-    foot = $("watchbar").offsetHeight + 10;
+    foot = footRoom();
     dirty = true;
   }
   const nearer = (k) => {
@@ -1282,13 +1282,6 @@ c+=l*2.3;o=vec4(c*k,k);}`;
     }
   });
   $("wgo").onclick = () => Watch.visit(E.of, E.land);
-  $("wchips").replaceChildren(Object.assign(document.createElement("button"), { textContent: "See all", className: "go", onclick: () => Watch.all() }), ...Object.entries(EV).map(([k, s]) => {
-    const b = document.createElement("button");
-    b.textContent = s.chip;
-    b.dataset.id = k;
-    b.onclick = () => go(k);
-    return b;
-  }));
   new ResizeObserver(size).observe(box);
   return { EV, all() {
   }, visit() {

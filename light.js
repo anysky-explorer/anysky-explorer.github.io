@@ -22,7 +22,7 @@ const Beam = (() => {
     S(138e8 * YR, "universe", "The oldest light there is", "13.8 billion years of travel", "Nobody can see farther. Older light does not exist", { side: -1, chip: "The end", go: "all" })
   ];
   const N = T.length - 1, box = $("beamv"), cv = $("bov"), c = cv.getContext("2d");
-  let w = 1, h = 1, dpr = 1, t = 0, goal = null, on = false, playing = false, last = 0, dirty = true, now_ = -1, rush = 0, foot = 120, speed = () => 1;
+  let w = 1, h = 1, dpr = 1, t = 0, goal = null, on = false, playing = false, last = 0, dirty = true, now_ = -1, rush = 0, foot = 120, lift = 120, speed = () => 1;
   const pics = {}, pic = (n) => {
     if (pics[n]) return pics[n].ok ? pics[n] : null;
     const im = pics[n] = new Image();
@@ -98,23 +98,18 @@ const Beam = (() => {
     }
     c.textAlign = "center";
     c.lineJoin = "round";
-    const say = (s2, x, y, f, col, a = 1) => {
+    const say = (s2, x, y, f, col, a = 1, face = 'Sky,"Segoe UI",sans-serif') => {
       c.globalAlpha = a;
-      c.font = f + ' Lexend,"Trebuchet MS",sans-serif';
+      c.font = f + " " + face;
       c.lineWidth = 5;
-      c.strokeStyle = "#070d28b0";
+      c.strokeStyle = "#000000b0";
       c.strokeText(s2, x, y);
       c.fillStyle = col;
       c.fillText(s2, x, y);
     };
-    if (label) {
-      c.font = '600 16px Lexend,"Trebuchet MS",sans-serif';
-      const tw = c.measureText(label[0].n).width / 2 + 12;
-      say(label[0].n, Math.max(tw, Math.min(w - tw, label[1])), Math.max(66, label[2] - 14), "600 16px", "#fff", label[3]);
-    }
-    const s = secs(t), txt = clock(s), px = (c.font = '600 44px Lexend,"Trebuchet MS",sans-serif', Math.min(44, w < 600 ? 38 : 44, 44 * (w - 36) / c.measureText(txt).width));
-    say(txt, X, h - foot - 26, `600 ${px}px`, "#fff");
-    if (s > 0) say("at the speed of light", X, h - foot - 4, "400 13px", "#c3c9ea");
+    const s = secs(t), txt = clock(s), px = (c.font = "400 48px SkyBook,Georgia,serif", Math.min(48, w < 600 ? 40 : 48, 48 * (w - 36) / c.measureText(txt).width));
+    say(txt, X, h - foot - 26, `400 ${px}px`, "#fff", 1, "SkyBook,Georgia,serif");
+    if (s > 0) say("at the speed of light", X, h - foot - 4, "400 15px", "#ddd8cc");
     c.globalAlpha = 1;
   }
   function words() {
@@ -122,14 +117,13 @@ const Beam = (() => {
     if (i !== now_) {
       now_ = i;
       const o = T[i];
-      $("bname").textContent = `${o.n}. ${clock(o.s)}`;
+      $("bname").textContent = o.n;
       $("bbig").textContent = o.big + ". ";
       $("bsub").textContent = o.sub + ".";
       $("bgo").hidden = !(o.go && Beam.has(o.go));
       $("bat").setAttribute("aria-valuetext", o.n);
-      for (const b of $("bchips").children) if (b.ariaPressed = +b.dataset.i === i) $("bchips").scrollTo({ left: b.offsetLeft - w * 0.4, behavior: still ? "auto" : "smooth" });
       for (let j = Math.max(0, i - 1); j <= Math.min(N, i + 2); j++) pic(T[j].img);
-      foot = $("beambar").offsetHeight + 8;
+      lift = footRoom();
     }
     $("bat").value = t / N;
     $("bplay").textContent = playing ? "Pause" : t >= N - 0.01 ? "Go again" : "Go";
@@ -178,6 +172,10 @@ const Beam = (() => {
       dirty = true;
     }
     document.body.classList.toggle("calm", playing && now - Beam.touched() > 2500);
+    if (Math.abs(lift - foot) > 0.5) {
+      foot += (lift - foot) * Math.min(1, dt / 140);
+      dirty = true;
+    }
     if (dirty) {
       dirty = false;
       draw();
@@ -192,7 +190,7 @@ const Beam = (() => {
     dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = w * dpr;
     cv.height = h * dpr;
-    foot = $("beambar").offsetHeight + 8;
+    foot = lift = footRoom();
     dirty = true;
   }
   let down = null, push = 0, path = 0, when = 0;
@@ -232,18 +230,6 @@ const Beam = (() => {
   };
   $("bplay").onclick = () => play(!playing);
   $("bgo").onclick = () => Beam.visit(T[Math.round(t)].go);
-  $("bchips").replaceChildren(Object.assign(document.createElement("button"), { textContent: "See all", className: "go", onclick: () => Beam.all() }), ...T.flatMap((o, i) => {
-    if (!o.chip) return [];
-    const b = document.createElement("button");
-    b.textContent = o.chip;
-    b.dataset.i = i;
-    b.onclick = () => {
-      playing = false;
-      goal = i;
-      words();
-    };
-    return [b];
-  }));
   new ResizeObserver(size).observe(box);
   return { T, clock, all() {
   }, get at() {
