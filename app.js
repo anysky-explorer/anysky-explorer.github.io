@@ -2287,7 +2287,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     far_();
     dirty = true;
   }
-  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], sun: ["!sunlife", "Its whole life"], jupiter: ["!jupdive", "Dive in"], cassini: ["!satdive", "Its journey"], orion: ["!forion", "Fly inside"], bubble: ["!fbubble", "Fly inside"], crab: ["!fcrab", "Fly inside"], helix: ["!fhelix", "Fly through"], horse: ["!fhorse", "Fly closer"], saturn: ["!rings", "Fly the rings"] };
+  const INSIDE = { pillars: ["!deep", "Fly inside"], cliffs: ["!cliffs", "Fly over"], sun: ["!sunlife", "Its whole life"], jupiter: ["!jupdive", "Dive in"], cassini: ["!satdive", "Its journey"], iss: ["!station", "The view from it"], orion: ["!forion", "Fly inside"], bubble: ["!fbubble", "Fly inside"], crab: ["!fcrab", "Fly inside"], helix: ["!fhelix", "Fly through"], horse: ["!fhorse", "Fly closer"], saturn: ["!rings", "Fly the rings"] };
   const KNOWN = { you: ["An astronaut", 18e-4, "size/astro.webp", "astronauts"], esb: ["Empire State Building", 0.443, "", "Empire State Buildings"], town: ["Manhattan, end to end", 21.6, "", "Manhattans"], moon: ["Our Moon", 3474.8, "far/moon.webp", "Moons"], earth: ["Earth", 12742, "far/earth.webp", "Earths"], sun: ["Our Sun", 1391400, "far/sun.webp", "Suns"], solar: ["Our whole solar system", 9e9, "size/solar.jpg", "solar systems"], gap: ["Sun to the next star", 4017e10, "", ""], milky: ["Our Milky Way", 946e15, "size/milky.jpg", "Milky Ways"] };
   const known = (p, W) => p.id === "earth" ? "moon" : p.kind === "hole" ? W < 1e9 ? "sun" : "solar" : W < 0.3 ? "you" : W < 9 ? "esb" : W < 100 ? "town" : p.id === "moon" || p.id === "sun" ? "earth" : W < 1e3 ? "moon" : p.kind === "star" ? "sun" : W < 1e6 ? "earth" : W < 1e13 ? "solar" : W < 4e15 ? "gap" : "milky";
   function portrait(p, W) {
@@ -2741,7 +2741,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   addEventListener("resize", sideNow);
   const menu_ = () => {
     var _a2;
-    const at_2 = guide ? "trips" : mode === "fly" ? cz ? "fly" : "visit" : mode;
+    const at_2 = guide ? "watch" : mode === "fly" ? cz ? "fly" : "visit" : mode;
     for (const b of $("dmenu").querySelectorAll(".names button")) {
       if (b.id === at_2) b.ariaCurrent = "location";
       else b.removeAttribute("aria-current");
@@ -2797,11 +2797,10 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   }
   $("gnext").onclick = () => {
     if (guide.i + 1 < guide.trip.s.length) step(guide.i + 1);
-    else gallery("trips");
+    else gallery("watch");
   };
   $("gback").onclick = () => step(guide.i - 1);
   $("gend").onclick = endGuide;
-  $("trips").onclick = () => gallery("trips");
   setInterval(() => {
     if (!guide) return;
     const film = mode === "watch", n = film ? Watch.s : null;
@@ -2812,7 +2811,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("gnext").style.setProperty("--p", end || still ? 1 : film ? n.ready ? 0.9 * n.T + 0.1 * p : 0 : p);
     if (p >= 1 && !end) step(guide.i + 1);
   }, 250);
-  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo forion fbubble fcrab fhelix fhorse sunlife jupdive satdive artemis".split(" ");
+  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo forion fbubble fcrab fhelix fhorse sunlife jupdive satdive artemis station".split(" ");
   function pictureOf(el, id) {
     const s = el.style;
     if (/^[@!*]/.test(id)) {
@@ -2865,11 +2864,11 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       const G = only("Stand on the ground")(), id = mode === "fly" && FACING[place == null ? void 0 : place.id] ? place.id : null;
       return id ? G.map(([n, l]) => [n, l.filter((o) => Land.SITES[o.id.slice(1)].of === id)]) : G;
     }, now: () => mode === "land" && "@" + Land.s.id },
-    watch: { h: "Watch it happen", wide: "three", of: only("Watch it happen"), now: () => mode === "watch" && "!" + Watch.s.id },
-    trips: { h: "Guided trips", wide: "two", of: () => [["", TRIPS.map((T, i) => ({ id: "t" + i, n: T.n, x: T.x, pic: T.p, go: () => {
+    watch: { h: "Watch it happen", wide: "three", of: () => [...ofGroups(WATCHING)(), ["Guided trips", TRIPS.map((T, i) => ({ id: "t" + i, n: T.n, x: T.s.length + " stops", pic: T.p, go: () => {
+      list_ = "watch";
       guide = { trip: T };
       step(0);
-    } }))]], now: () => guide && "t" + TRIPS.indexOf(guide.trip) },
+    } }))]], now: () => guide ? "t" + TRIPS.indexOf(guide.trip) : mode === "watch" && "!" + Watch.s.id },
     size: { h: "How big?", of: () => [["From smallest to biggest", Ride.T.map((o, i) => ({ id: "s" + i, n: o.n, x: o.big, pic: pictured(o), go: () => Ride.pick(i) }))]], now: () => "s" + Ride.at },
     beam: { h: "How far?", of: () => [["From nearest to farthest", Beam.T.map((o, i) => ({ id: "b" + i, n: o.n, x: o.big, pic: pictured(o), go: () => Beam.pick(i) }))]], now: () => "b" + Beam.at },
     out: { h: "Zoom out", of: () => [["From nearest to farthest", cz.ways.map((a, i) => ({ id: "z" + i, n: a.n, pic: a.pic || a.p.id, go: () => skipTo(i) }))]], now: () => "z" + cz.i },
@@ -2900,7 +2899,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   }
   const lastList = () => {
     const has = (k) => k && SCREENS[k] && (k !== "out" || cz) && { size: mode === "size", beam: mode === "beam", find: mode === "look" }[k] !== false && SCREENS[k].now() && SCREENS[k].of().some((g) => g[1].some((o) => o.id === SCREENS[k].now()));
-    return has(list_) ? list_ : !list_ && !guide ? "" : guide ? "trips" : mode === "watch" ? "watch" : mode === "land" ? "land" : mode === "fly" && place ? "places" : "";
+    return has(list_) ? list_ : !list_ && !guide ? "" : guide || mode === "watch" ? "watch" : mode === "land" ? "land" : mode === "fly" && place ? "places" : "";
   };
   function gallery(kind, stay) {
     const k = SCREENS[kind] ? kind : "places", X = SCREENS[k];
@@ -2948,7 +2947,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       now_.scrollIntoView({ block: "center" });
     } else $("all").scrollTop = 0;
   }
-  for (const [k, id] of [["visit", "pillars"], ["trips", "!birth"], ["watch", "!apollo"], ["land", "@airey"], ["look", "*look"], ["size", "*size"], ["beam", "voyager"], ["fly", "milky"]]) pictureOf($(k).querySelector("i"), id);
+  for (const [k, id] of [["visit", "pillars"], ["watch", "!apollo"], ["land", "@airey"], ["look", "*look"], ["size", "*size"], ["beam", "voyager"], ["fly", "milky"]]) pictureOf($(k).querySelector("i"), id);
   const strip_ = document.createElement("div");
   strip_.id = "strip";
   let row_ = "", rowNow = "", rowL = [];
