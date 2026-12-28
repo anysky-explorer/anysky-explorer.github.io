@@ -368,7 +368,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     boxes.length = 0;
     boxes.push(...blocks);
     if (mode === "look" && !dip && !store.get("dove")) {
-      const y = h - footRoom() - (h > 600 ? 84 : 20);
+      const y = h - footRoom() - (h > 600 ? 22 : 8);
       boxes.push([w / 2 - 150, y - 24, w / 2 + 150, y + 14]);
     }
     mode === "look" ? overLook() : overFly();
@@ -1231,7 +1231,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       text(p.n, q[0], q[1] + 19, { s: 14, c: "#fff", w: 1 }) || text(p.n, q[0], q[1] - 11, { s: 14, c: "#fff", w: 1 });
     }
     c.globalAlpha = 1;
-    if (!dip && !store.get("dove")) text("Tap a name with a dot to fly there", w / 2, h - footRoom() - (h > 600 ? 84 : 20), { s: 15, c: "#fff", force: true });
+    if (!dip && !store.get("dove")) text("Tap a name with a dot to fly there", w / 2, h - footRoom() - (h > 600 ? 22 : 8), { s: 15, c: "#fff", force: true });
   }
   function overLook() {
     const t = myr();
@@ -1309,7 +1309,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     }
     ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"].forEach((n, i) => {
       const a = i * 45 * RAD, p = flat(app(hor.V, [Math.sin(a), Math.cos(a), -0.035]));
-      if (p) text(n, p[0], p[1] + 8, { s: 15, w: 600, c: "#fff" });
+      if (p) text(n, p[0], p[1] + 8, { s: 15, w: 600, c: "#fff", force: true });
     });
     family();
     for (let i = 0; i < 60; i++) if (S[i][9] & 1 && i !== star) {
@@ -2650,14 +2650,19 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     }
     return a;
   }
+  function south() {
+    chosen = null;
+    lock = false;
+    az = 180;
+    fov = 85;
+    setup();
+    alt = Math.atan((h - footRoom() - h * (h > 600 ? 0.075 : 0.03) - h / 2 + off[1]) / sc) / RAD;
+    dirty = true;
+  }
   $("look").onclick = () => {
     if (mode !== "look") {
       setMode("look");
-      fov = 85;
-      chosen = best();
-      lock = true;
-      track();
-      dirty = true;
+      south();
     }
   };
   $("fly").onclick = () => {
@@ -4111,9 +4116,8 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   words();
   const upNow = (id) => app(hor, app(precess(yrsJ()), centre(id, 0)))[2];
   const best = () => upNow("Ori") > 0.15 ? "Ori" : ["UMa", "Cyg", "Sco", "Leo", "Cas", "Cru", "Tau"].sort((a, b) => upNow(b) - upNow(a))[0];
-  chosen = best();
   setMode("look", true);
-  setup();
+  south();
   (_d = document.fonts) == null ? void 0 : _d.ready.then(() => dirty = true);
   requestAnimationFrame(frame);
   const at = PL[location.hash.slice(1)];
