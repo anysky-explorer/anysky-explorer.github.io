@@ -1004,10 +1004,10 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a, size2, type, true, stride, off2);
-    }, bare = () => {
+    }, bare2 = () => {
       for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
     }, T = s.big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, Z = s.big ? 4 : 2;
-    bare();
+    bare2();
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -1036,7 +1036,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    bare();
+    bare2();
     const u = pMesh.u;
     gl.useProgram(pMesh.p);
     at2(pMesh, "p", s.pos, 3, gl.UNSIGNED_SHORT, 0, 8);
@@ -1074,7 +1074,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       gl.uniform4fv(u.us, q.uv || [0, 0, 1, 1]);
       gl.drawElements(gl.TRIANGLES, q.n, T, q.i * Z);
     }
-    bare();
+    bare2();
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -2879,7 +2879,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("dallh").textContent = X.h;
     list_ = k;
     const here2 = X.now(), G_ = X.of(), T_ = X.tabs;
-    if (T_ && !(tab_ && inTab(tab_, here2))) tab_ = T_.find((t, i) => i && inTab(t, here2)) || T_.find((t) => inTab(t, here2)) || tab_ || T_[0];
+    if (T_ && !(tab_ && (stay || inTab(tab_, here2)))) tab_ = T_.find((t, i) => i && inTab(t, here2)) || T_.find((t) => inTab(t, here2)) || tab_ || T_[0];
     drawTabs(X);
     const key = k + (T_ ? tab_[0] : "");
     if (screen_ !== key || k === "find" || k === "land" || k === "out") {
@@ -3727,6 +3727,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       grab = null;
     }
   };
+  if (matchMedia("(pointer: fine)").matches) $("hint").textContent = "Click for names and buttons";
   const hint = (ms) => {
     $("hint").hidden = false;
     clearTimeout(hint.t);
@@ -3748,7 +3749,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     if (place) {
       const q = hits.map(([q2, p]) => [Math.min(Math.hypot(q2[0] - x, q2[1] - 8 - y), p.dive ? Math.hypot(p.mid[0] - x, p.mid[1] - y) / Math.max(1, p.r / 30) : 1e9), p]).sort((a, b2) => a[0] - b2[0])[0];
       if (q && q[0] < 34 && !hop) q[1].land ? land(q[1].land) : q[1].spot ? visitSpot(...q[1].spot) : q[1].dive ? dive(q[1].dive) : goTo(q[1]);
-      else if (e.pointerType !== "mouse") settle_();
+      else settle_();
       return;
     }
     if (dip) return;
@@ -3850,12 +3851,63 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
   }, settle_ = () => {
     shown = 0;
   };
-  const wake = (e) => {
-    touched = performance.now();
-    if (!quiet()) document.body.classList.remove("calm");
-    else if ((e == null ? void 0 : e.type) === "keydown" || (e == null ? void 0 : e.type) === "focusin" && keyed || (e == null ? void 0 : e.type) === "pointermove" && e.pointerType === "mouse" && !e.buttons && touched - arrived > 900 && Math.abs(e.movementX) + Math.abs(e.movementY) > 1) reveal();
-    if (e) keyed = e.type === "keydown" || e.type === "focusin" && keyed;
+  const UI_ = "header,footer,#plate,#pace,#guide,#lup,#cmp", bare = () => document.body.classList.contains("calm") || document.body.classList.contains("clean"), clear_ = () => {
+    if (mode === "fly" && place && !cz && !hop) settle_();
+    else if (mode === "land") shown = -1;
+    else if (mode === "watch" || mode === "fly" && cz) touched = -1;
   };
+  const wake = (e) => {
+    var _a2, _b2;
+    const now = performance.now(), ui = (_b2 = e == null ? void 0 : (_a2 = e.target).closest) == null ? void 0 : _b2.call(_a2, UI_);
+    if (!e) {
+      touched = now;
+      return;
+    }
+    if (e.type === "pointermove" || e.type === "wheel") {
+      if (ui && !bare()) {
+        touched = now;
+        shown = Math.max(shown, now + 4e3);
+      }
+      return;
+    }
+    if (e.type === "pointerdown") {
+      if (ui) touched = now;
+      return;
+    }
+    if (e.type === "keydown") {
+      if (/^(Arrow|[+=-]$)/.test(e.key)) return;
+      keyed = true;
+      touched = now;
+      if (quiet()) reveal();
+      return;
+    }
+    if (keyed) {
+      touched = now;
+      if (quiet()) reveal();
+    }
+  };
+  for (const k of ["over", "lov", "wgl", "wov"]) {
+    const el = $(k);
+    if (!el) continue;
+    let from = null;
+    el.addEventListener("wheel", clear_, { passive: true });
+    el.addEventListener("pointerdown", (e) => {
+      from = [e.clientX, e.clientY];
+      keyed = false;
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8) {
+        clear_();
+      }
+    });
+    el.addEventListener("pointerup", (e) => {
+      if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) <= 8 && !quiet()) touched = (down_ == null ? void 0 : down_.calm) ? performance.now() : -1;
+      from = null;
+    });
+    el.addEventListener("pointercancel", () => {
+      from = null;
+    });
+  }
   let arrived = 0, down_ = null;
   addEventListener("pointerdown", (e) => {
     down_ = { x: e.clientX, y: e.clientY, calm: document.body.classList.contains("calm") };
@@ -3865,7 +3917,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     if (quiet()) reveal();
   }, true);
   addEventListener("pointerup", (e) => {
-    if (mode === "land" && down_ && e.target.id === "lov" && Math.hypot(e.clientX - down_.x, e.clientY - down_.y) < 8) down_.calm || e.pointerType === "mouse" ? reveal() : settle_();
+    if (mode === "land" && down_ && e.target.id === "lov" && Math.hypot(e.clientX - down_.x, e.clientY - down_.y) < 8) down_.calm ? reveal() : settle_();
   }, true);
   addEventListener("click", (e) => {
     if ((down_ == null ? void 0 : down_.calm) && e.detail && e.target.closest("header,footer,#plate") && !e.target.closest("dialog")) {
@@ -3992,14 +4044,14 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
       if (clean !== mute) {
         mute = clean;
         dirty = true;
-        if (clean && !store.get("tapped")) {
-          store.set("tapped", "1");
-          hint(4500);
+        if (clean && !hint.done) {
+          hint.done = true;
+          hint(5e3);
         }
       }
       document.body.classList.toggle("clean", clean);
       document.body.classList.toggle("wide", (place == null ? void 0 : place.kind) === "view");
-      document.body.classList.toggle("calm", clean || !quiet() && !!trip && now - touched > 2500);
+      document.body.classList.toggle("calm", clean || !quiet() && (!!trip && now - touched > 2500 || !!cz && touched === -1 && cz.t < cz.end));
     }
     const [tx, ty] = aim();
     if (Math.hypot(tx - off[0], ty - off[1]) > 0.5) {

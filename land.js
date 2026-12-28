@@ -257,7 +257,7 @@ const Land = (() => {
       fit();
       dirty = true;
     }
-    document.body.classList.toggle("calm", now - Land.touched() > 5e3 && now - came > 6e3);
+    document.body.classList.toggle("calm", now - Land.touched() > 5e3 && now - came > 6e3 || Land.touched() === -6001);
     if (dirty) {
       dirty = false;
       draw();
