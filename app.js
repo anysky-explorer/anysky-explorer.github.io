@@ -2812,7 +2812,7 @@ c+=mix(vec3(.42,.48,.80),vec3(.95,.74,.66),cl*cl*.8)*band*.43*milky;if(extra>.01
     $("gnext").style.setProperty("--p", end || still ? 1 : film ? n.ready ? 0.9 * n.T + 0.1 * p : 0 : p);
     if (p >= 1 && !end) step(guide.i + 1);
   }, 250);
-  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo forion fbubble fcrab fhelix fhorse sunlife jupdive satdive".split(" ");
+  const MORE = "a11 a14 a17 rock airey sajama first spirit deep cliffs percy rings fall dino moon birth nova holes torn crash web look size apollo forion fbubble fcrab fhelix fhorse sunlife jupdive satdive artemis".split(" ");
   function pictureOf(el, id) {
     const s = el.style;
     if (/^[@!*]/.test(id)) {
