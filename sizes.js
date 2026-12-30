@@ -69,6 +69,7 @@ const Ride = (() => {
   });
   const at = (n) => T.findIndex((o) => o.n.startsWith(n)), LOOK = [
     ["An astr", "International", 0.95, "Everything so far, side by side. ", "The speck on the left is the astronaut."],
+    ["Comet", "Enceladus", 0.92, "From a comet to a moon. ", "Comet 67P is the speck on the left."],
     ["The Moon", "Earth", 0.85, "Small worlds next to Earth. ", "Our Moon is on the left."],
     ["Earth", "Jupiter", 0.9, "Earth next to the giant planets. ", "Earth is the little blue one on the left."],
     ["Earth", "The Sun", 0.5, "The planets next to the Sun. ", "We live on the blue dot."],
@@ -76,9 +77,12 @@ const Ride = (() => {
     ["The Sun", "Betelgeuse", 0.3, "Our Sun next to Betelgeuse. ", "The Sun is the dot on the left."],
     ["Betelgeuse", "Our whole", 1, "Giant stars next to our solar system. ", "The biggest stars could swallow the inner planets."],
     ["Our whole", "Black hole TON", 0.8, "Our solar system next to black holes. ", "The whole solar system is on the left."],
-    ["Ring", "Crab", 1, "Nebulas side by side. ", "Our solar system would be far too small to see here."],
+    ["Black hole TON", "Ring", 0.95, "The biggest black hole next to a small nebula. ", "TON 618 is the ring on the left."],
     ["Pillars", "Tarantula", 0.8, "The Pillars next to bigger nebulas. ", "The Pillars of Creation are the small ones on the left."],
-    ["The Milky Way", "A cluster", 0.3, "Our galaxy next to a cluster of galaxies. ", "The Milky Way is the small one on the left."]
+    ["Tarantula", "Cigar", 0.95, "Nebulas next to a small galaxy. ", "The Tarantula Nebula is the speck on the left."],
+    ["The Milky Way", "A cluster", 0.5, "Our galaxy next to a cluster of galaxies. ", "The Milky Way is the small one on the left."],
+    ["A cluster", "The web", 0.95, "A cluster next to the web of galaxies. ", "The whole cluster is the speck on the left."],
+    ["The web", "Everything", 0.95, "The web next to everything we can see. ", "That huge web is now the speck on the left."]
   ].map(([a, b, show, big, sub]) => ({ a: at(a), b: at(b), t: at(b) - 0.5, show, big, sub }));
   const KEYS = [...T.map((_, i) => ({ t: i })), ...LOOK].sort((a, b) => a.t - b.t), looking = (v) => LOOK.find((q) => Math.abs(q.t - v) < 0.16);
   const box = $("ride"), cv = $("rgl"), ov = $("rov"), c = ov.getContext("2d");
@@ -175,24 +179,54 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     im.src = "size/" + n + ext;
     return null;
   }
-  const fit = (o) => Math.min(h * (o.k === "flat" && !o.cut ? 0.52 : 0.44) / o.tall, w * (w < h ? 0.72 : 0.5) / (o.cut ? o.d * 3 : o.ring ? o.d * 2.33 : o.w));
+  const low = () => w > h && h < 520, fit = (o) => Math.min((low() ? ground() - 122 : h * (o.k === "flat" && !o.cut ? 0.52 : 0.44)) / o.tall, w * (w < h ? 0.72 : 0.5) / (o.cut ? o.d * 3 : o.ring ? o.d * 2.33 : o.w));
   const reach_ = (o) => o.cut ? o.d * 1.5 : o.r;
-  function stand(q) {
-    if (q.show === void 0) return { s: fit(T[q.t]), x: T[q.t].x };
+  const line = () => {
+    let m = 1e99;
+    for (const q of KEYS) m = stand(q, m).s;
+  };
+  function stand(q, most = ((_a) => (_a = q.cap) != null ? _a : 1e99)()) {
+    q.cap = most;
+    if (q.show === void 0) return { s: Math.min(fit(T[q.t]), most), x: T[q.t].x };
     const A = T[q.a], B = T[q.b], left = A.x - reach_(A), right = B.x - reach_(B) + 2 * reach_(B) * q.show;
     let s = w * 0.93 / (right - left), top = 0;
     for (let i = q.a; i < q.b; i++) top = Math.max(top, T[i].tall);
     s = Math.min(s, ground() * 0.72 / top);
-    if (q.show > 0.6) s = Math.min(s, ground() * 0.84 / B.tall);
+    if (q.show > 0.6) s = Math.min(s, (low() ? ground() - 118 : ground() * 0.84) / B.tall);
+    s = Math.min(s, most);
     return { s, x: left + (mid() - Math.max(w * 0.035, (w - (right - left) * s) / 2)) / s };
   }
+  const STOPS = [0, ...LOOK.map((q) => q.t), N], next_ = (v) => {
+    var _a;
+    return (_a = STOPS.find((s) => s > v + 1e-6)) != null ? _a : N;
+  };
+  let glide = 0;
   function cam() {
+    var _a;
+    if (glide < 0.01) return at_(t);
+    const a = (_a = [...STOPS].reverse().find((s2) => s2 <= t + 1e-6)) != null ? _a : 0, r = Math.min(0.3, (t - a) * 0.8, (next_(t) - t) * 0.8) * glide;
+    if (r < 4e-3) return at_(t);
+    let s = 0, X = 0, W = 0;
+    for (let i = -6; i <= 6; i++) {
+      const m = at_(t + r * i / 6), k = 1 + Math.cos(i * Math.PI / 7);
+      s += m.s * k;
+      X += m.s * m.x * k;
+      W += k;
+    }
+    return { s: s / W, x: X / s };
+  }
+  function at_(t2) {
     let j = 0;
-    while (j < KEYS.length - 2 && KEYS[j + 1].t <= t) j++;
-    const p = KEYS[j], q = KEYS[j + 1], u = (t - p.t) / (q.t - p.t), A = stand(p), B = stand(q), a = A.s, b = B.s, k = b / a, s = a * k ** u, f = Math.abs(k - 1) < 0.02 ? u : (1 / s - 1 / a) / (1 / b - 1 / a);
+    while (j < KEYS.length - 2 && KEYS[j + 1].t <= t2) j++;
+    const p = KEYS[j], q = KEYS[j + 1], u = (t2 - p.t) / (q.t - p.t), A = stand(p), B = stand(q), a = A.s, b = B.s, k = b / a, s = a * k ** u, f = Math.abs(k - 1) < 0.02 ? u : (1 / s - 1 / a) / (1 / b - 1 / a);
     return { s, x: A.x + (B.x - A.x) * f };
   }
-  const ground = () => h * (w < h ? 0.62 : 0.7), mid = () => w * (w < h ? 0.46 : 0.4);
+  const ground = () => h * (w < h ? 0.66 : h < 520 ? 0.59 : 0.74), mid = () => w * (w < h ? 0.46 : 0.4);
+  let title = [0, 0, 0, 0];
+  const where = () => {
+    const r = $("rwho").getBoundingClientRect(), b = box.getBoundingClientRect();
+    title = r.width ? [r.left - b.left - 6, r.top - b.top, r.right - b.left + 6, r.bottom - b.top + 4] : [0, 0, 0, 0];
+  };
   let spots = [], slow = 16, fine_ = 1;
   function draw() {
     if (!gl) return;
@@ -214,7 +248,7 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     for (let pass = 0; pass < 2; pass++) for (let i = N; i >= 0; i--) {
       const o = T[i], R = o.R * m.s;
       if (R > 9 * Math.hypot(w, h) * 3 || R < 0.35) continue;
-      const flat_ = o.k === "flat", hx = (flat_ ? o.w / 2 : o.r) * m.s, hy = flat_ ? hx * o.asp : R, low = o.cut ? o.d * 0.8 * m.s : hy, x = X0 + (o.x - m.x) * m.s, y = G - low;
+      const flat_ = o.k === "flat", hx = (flat_ ? o.w / 2 : o.r) * m.s, hy = flat_ ? hx * o.asp : R, low2 = o.cut ? o.d * 0.8 * m.s : hy, x = X0 + (o.x - m.x) * m.s, y = G - low2;
       let gx = hx, gy = hy;
       if (o.k === "star" || o.k === "sun") gx = gy = R * 2.1;
       else if (o.air) gx = gy = R * 1.2;
@@ -265,7 +299,7 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
     c.lineJoin = "round";
-    const used = [], cur = Math.round(t);
+    const used = [title], cur = Math.round(t);
     if (sh) back(sh);
     else spots.sort((a, b) => Math.abs(a.i - t) - Math.abs(b.i - t));
     if (!sh) for (const s of spots) {
@@ -290,7 +324,7 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     }
   }
   function back(q) {
-    const used = [];
+    const used = [title];
     c.font = '400 15px Sky,"Segoe UI",sans-serif';
     for (const s of spots.filter((s2) => s2.i >= q.a && s2.i <= q.b).sort((a, b) => (a.i === q.a ? -2 : a.i === q.b ? -1 : 0) - (b.i === q.a ? -2 : b.i === q.b ? -1 : 0) || b.i - a.i)) {
       const o = T[s.i], n = o.n.split(",")[0], tw = c.measureText(n).width, end = s.i === q.a || s.i === q.b;
@@ -355,12 +389,11 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     dirty = true;
     words();
   }
-  let rest = 0;
-  const hold = (q) => rest = q.show === void 0 ? 1e3 : 4200;
+  let rest = 0, vel = 0;
   function play(v) {
     playing = v;
     goal = null;
-    rest = 0;
+    rest = vel = 0;
     if (v && t >= N - 0.01) t = 0;
     if (v && !t) rest = 1200;
     seenAt = performance.now();
@@ -382,14 +415,25 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     }
     if (playing && rest > 0) rest -= dt * speed();
     else if (playing) {
-      let j = 0;
-      while (j < KEYS.length - 2 && KEYS[j + 1].t <= t + 1e-6) j++;
-      const p = KEYS[j], q = KEYS[j + 1], L2 = q.t - p.t, u = (t - p.t) / L2, jump = Math.abs(Math.log10(stand(p).s / stand(q).s)), pace = L2 / (1050 + 650 * jump), v = t + dt * pace * speed() * (0.16 + 1.9 * Math.sin(Math.PI * u) ** 2);
-      if (v >= q.t - 1e-4) {
-        set(q.t);
-        hold(q);
-        Music.chime(q.t / N);
+      const to = next_(t);
+      let W = 0, pace = 0;
+      for (let i = -3; i <= 3; i++) {
+        const v2 = Math.max(0, Math.min(N - 1e-4, t + i * 0.1));
+        let j = 0;
+        while (j < KEYS.length - 2 && KEYS[j + 1].t <= v2) j++;
+        const p = KEYS[j], q = KEYS[j + 1];
+        pace += (900 + 1250 * Math.abs(Math.log10(stand(p).s / stand(q).s)) + 1100 * (q.t - p.t)) / (q.t - p.t);
+        W++;
+      }
+      const go = Math.min(1, 0.05 + (to - t) / 0.4) * W / pace;
+      vel += (go - vel) * Math.min(1, dt * speed() / 260);
+      const was = Math.round(t), v = t + dt * speed() * vel;
+      if (v >= to - 2e-4) {
+        set(to);
+        vel = 0;
+        rest = 4200;
       } else set(v);
+      if (Math.round(t) !== was || rest) Music.chime(t / N);
       if (t >= N) {
         playing = false;
         words();
@@ -401,6 +445,13 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     } else if (Math.abs(push) > 1e-5 && !ptr.size) {
       set(t + push * dt);
       push *= Math.exp(-dt / 240);
+    }
+    {
+      const g = +playing, d = g - glide;
+      if (d) {
+        glide = Math.abs(d) < 0.01 ? g : glide + d * (1 - Math.exp(-dt / 300));
+        dirty = true;
+      }
     }
     document.body.classList.toggle("calm", playing && now - Ride.touched() > 2500);
     if (dirty) {
@@ -421,6 +472,8 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     ov.width = w * dpr;
     ov.height = h * dpr;
     footRoom();
+    where();
+    line();
     dirty = true;
   }
   const ptr = /* @__PURE__ */ new Map();
@@ -486,6 +539,12 @@ void main(){vec2 u=q/size.y;vec3 k=mix(vec3(.014,.022,.075),vec3(.03,.045,.14),s
     Ride.visit(g);
   };
   new ResizeObserver(size).observe(box);
+  new ResizeObserver(() => {
+    if (on) {
+      where();
+      dirty = true;
+    }
+  }).observe($("rwho"));
   return { T, N, LOOK, all() {
   }, get at() {
     return Math.round(t);
